@@ -1,176 +1,264 @@
 // ==============================================================================
-// StyleCraft Atelier - Management & Data Layer
+// StyleCraft Atelier - Backend API Client Layer
 // Course: CSE326 Internet Programming
 // Student: slayrski (B.Tech CSE First Year)
-// Clean Slate: Real data entry only, zero pre-filled mock data
+// Real REST Backend Communication with Auth, Verification & Data Sync
 // ==============================================================================
 
-// Reset legacy demo data once to ensure a clean slate
-(function cleanLegacyDemoData() {
-  if (!localStorage.getItem("sc_clean_slate_active")) {
-    localStorage.removeItem("sc_products_v2");
-    localStorage.removeItem("sc_customers_v2");
-    localStorage.removeItem("sc_orders_v2");
-    localStorage.removeItem("sc_suppliers_v2");
-    localStorage.removeItem("cloth_store_inventory");
-    localStorage.removeItem("cloth_store_orders");
-    localStorage.removeItem("cloth_store_suppliers");
-    localStorage.setItem("sc_clean_slate_active", "true");
+const API_BASE = "";
+
+// Helper for HTTP requests
+async function request(endpoint, options = {}) {
+  const token = localStorage.getItem("sc_auth_token");
+  const headers = {
+    "Content-Type": "application/json",
+    ...(token ? { "Authorization": `Bearer ${token}` } : {}),
+    ...(options.headers || {})
+  };
+
+  try {
+    const res = await fetch(API_BASE + endpoint, {
+      ...options,
+      headers
+    });
+    const data = await res.json();
+    return { status: res.status, ok: res.ok, data };
+  } catch (err) {
+    console.error("Network or Backend Error:", err);
+    return { status: 500, ok: false, data: { message: "Failed to connect to backend server." } };
   }
-})();
+}
 
-// Empty Initial Datasets
-const INITIAL_PRODUCTS = [];
-const INITIAL_CUSTOMERS = [];
-const INITIAL_ORDERS = [];
-const INITIAL_SUPPLIERS = [];
-
-// Unified Storage API
 const DB = {
-  // --- Products ---
-  getProducts: function () {
-    const raw = localStorage.getItem("sc_products_clean");
-    if (!raw) return INITIAL_PRODUCTS;
-    try { return JSON.parse(raw); } catch (e) { return INITIAL_PRODUCTS; }
-  },
+  // ============================================================================
+  // AUTHENTICATION & PROFILE APIs
+  // ============================================================================
+  auth: {
+    getToken: function () {
+      return localStorage.getItem("sc_auth_token");
+    },
+    setToken: function (t) {
+      if (t) localStorage.setItem("sc_auth_token", t);
+      else localStorage.removeItem("sc_auth_token");
+    },
+    getCurrentUser: function () {
+      const raw = localStorage.getItem("sc_user_profile");
+      try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+    },
+    setCurrentUser: function (u) {
+      if (u) localStorage.setItem("sc_user_profile", JSON.stringify(u));
+      else localStorage.removeItem("sc_user_profile");
+    },
 
-  saveProducts: function (products) {
-    localStorage.setItem("sc_products_clean", JSON.stringify(products));
-  },
+    register: async function (name, email, password, outlet, phone) {
+      const res = await request("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify({ name, email, password, outlet, phone })
+      });
+      return res;
+    },
 
-  addProduct: function (product) {
-    const list = this.getProducts();
-    product.id = Date.now();
-    list.unshift(product);
-    this.saveProducts(list);
-    return product;
-  },
+    verifyEmail: async function (email, code) {
+      const res = await request("/api/auth/verify-email", {
+        method: "POST",
+        body: JSON.stringify({ email, code })
+      });
+      if (res.ok && res.data.token) {
+        this.setToken(res.data.token);
+        this.setCurrentUser(res.data.user);
+      }
+      return res;
+    },
 
-  updateProduct: function (updated) {
-    const list = this.getProducts();
-    const idx = list.findIndex(p => Number(p.id) === Number(updated.id));
-    if (idx !== -1) {
-      list[idx] = { ...list[idx], ...updated };
-      this.saveProducts(list);
-      return true;
+    resendCode: async function (email) {
+      return await request("/api/auth/resend-code", {
+        method: "POST",
+        body: JSON.stringify({ email })
+      });
+    },
+
+    login: async function (email, password) {
+      const res = await request("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password })
+      });
+      if (res.ok && res.data.token) {
+        this.setToken(res.data.token);
+        this.setCurrentUser(res.data.user);
+      }
+      return res;
+    },
+
+    getProfile: async function () {
+      const res = await request("/api/auth/me", { method: "GET" });
+      if (res.ok && res.data.user) {
+        this.setCurrentUser(res.data.user);
+      }
+      return res;
+    },
+
+    updateProfile: async function (profileData) {
+      const res = await request("/api/auth/profile", {
+        method: "PUT",
+        body: JSON.stringify(profileData)
+      });
+      if (res.ok && res.data.user) {
+        this.setCurrentUser(res.data.user);
+      }
+      return res;
+    },
+
+    logout: async function () {
+      await request("/api/auth/logout", { method: "POST" });
+      this.setToken(null);
+      this.setCurrentUser(null);
     }
-    return false;
   },
 
-  deleteProduct: function (id) {
-    const list = this.getProducts();
-    const filtered = list.filter(p => Number(p.id) !== Number(id));
-    this.saveProducts(list);
-    return true;
-  },
-
-  getProductById: function (id) {
-    const list = this.getProducts();
-    return list.find(p => Number(p.id) === Number(id));
-  },
-
-  // --- Customers ---
-  getCustomers: function () {
-    const raw = localStorage.getItem("sc_customers_clean");
-    if (!raw) return INITIAL_CUSTOMERS;
-    try { return JSON.parse(raw); } catch (e) { return INITIAL_CUSTOMERS; }
-  },
-
-  saveCustomers: function (customers) {
-    localStorage.setItem("sc_customers_clean", JSON.stringify(customers));
-  },
-
-  addCustomer: function (cust) {
-    const list = this.getCustomers();
-    cust.id = Date.now();
-    cust.registeredDate = new Date().toISOString().split("T")[0];
-    cust.totalSpent = cust.totalSpent || 0;
-    cust.ordersCount = cust.ordersCount || 0;
-    list.unshift(cust);
-    this.saveCustomers(list);
-    return cust;
-  },
-
-  // --- Orders ---
-  getOrders: function () {
-    const raw = localStorage.getItem("sc_orders_clean");
-    if (!raw) return INITIAL_ORDERS;
-    try { return JSON.parse(raw); } catch (e) { return INITIAL_ORDERS; }
-  },
-
-  saveOrders: function (orders) {
-    localStorage.setItem("sc_orders_clean", JSON.stringify(orders));
-  },
-
-  addOrder: function (order) {
-    const orders = this.getOrders();
-    order.id = "ORD-" + Math.floor(1000 + Math.random() * 9000);
-    order.date = new Date().toISOString().split("T")[0];
-    orders.unshift(order);
-    this.saveOrders(orders);
-
-    // Deduct stock from the product
-    const products = this.getProducts();
-    const product = products.find(p => Number(p.id) === Number(order.itemId));
-    if (product && product.stock >= order.quantity) {
-      product.stock -= Number(order.quantity);
-      this.saveProducts(products);
+  // ============================================================================
+  // PRODUCTS BACKEND APIs
+  // ============================================================================
+  products: {
+    cached: [],
+    getAll: async function () {
+      const res = await request("/api/products", { method: "GET" });
+      if (res.ok) {
+        this.cached = res.data;
+        return res.data;
+      }
+      return this.cached;
+    },
+    add: async function (product) {
+      const res = await request("/api/products", {
+        method: "POST",
+        body: JSON.stringify(product)
+      });
+      if (res.ok) {
+        this.cached.unshift(res.data);
+        return res.data;
+      }
+      return null;
+    },
+    update: async function (product) {
+      const res = await request(`/api/products/${product.id}`, {
+        method: "PUT",
+        body: JSON.stringify(product)
+      });
+      if (res.ok) {
+        const idx = this.cached.findIndex(p => Number(p.id) === Number(product.id));
+        if (idx !== -1) this.cached[idx] = res.data;
+        return res.data;
+      }
+      return null;
+    },
+    delete: async function (id) {
+      const res = await request(`/api/products/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        this.cached = this.cached.filter(p => Number(p.id) !== Number(id));
+        return true;
+      }
+      return false;
+    },
+    getById: function (id) {
+      return this.cached.find(p => Number(p.id) === Number(id));
     }
+  },
 
-    // Update customer lifetime metrics
-    const customers = this.getCustomers();
-    const cust = customers.find(c => Number(c.id) === Number(order.customerId) || c.phone === order.customerPhone);
-    if (cust) {
-      cust.totalSpent = (Number(cust.totalSpent) || 0) + Number(order.totalPrice);
-      cust.ordersCount = (Number(cust.ordersCount) || 0) + 1;
-      this.saveCustomers(customers);
+  // ============================================================================
+  // ORDERS BACKEND APIs
+  // ============================================================================
+  orders: {
+    cached: [],
+    getAll: async function () {
+      const res = await request("/api/orders", { method: "GET" });
+      if (res.ok) {
+        this.cached = res.data;
+        return res.data;
+      }
+      return this.cached;
+    },
+    add: async function (order) {
+      const res = await request("/api/orders", {
+        method: "POST",
+        body: JSON.stringify(order)
+      });
+      if (res.ok) {
+        this.cached.unshift(res.data);
+        return res.data;
+      }
+      return null;
+    },
+    updateStatus: async function (id, status) {
+      const res = await request(`/api/orders/${id}/status`, {
+        method: "PUT",
+        body: JSON.stringify({ status })
+      });
+      if (res.ok) {
+        const order = this.cached.find(o => o.id === id);
+        if (order) order.status = status;
+        return res.data;
+      }
+      return null;
     }
-
-    return order;
   },
 
-  updateOrderStatus: function (orderId, newStatus) {
-    const orders = this.getOrders();
-    const order = orders.find(o => o.id === orderId);
-    if (order) {
-      order.status = newStatus;
-      this.saveOrders(orders);
-      return true;
+  // ============================================================================
+  // CUSTOMERS BACKEND APIs
+  // ============================================================================
+  customers: {
+    cached: [],
+    getAll: async function () {
+      const res = await request("/api/customers", { method: "GET" });
+      if (res.ok) {
+        this.cached = res.data;
+        return res.data;
+      }
+      return this.cached;
+    },
+    add: async function (cust) {
+      const res = await request("/api/customers", {
+        method: "POST",
+        body: JSON.stringify(cust)
+      });
+      if (res.ok) {
+        this.cached.unshift(res.data);
+        return res.data;
+      }
+      return null;
     }
-    return false;
   },
 
-  // --- Suppliers ---
-  getSuppliers: function () {
-    const raw = localStorage.getItem("sc_suppliers_clean");
-    if (!raw) return INITIAL_SUPPLIERS;
-    try { return JSON.parse(raw); } catch (e) { return INITIAL_SUPPLIERS; }
-  },
-
-  saveSuppliers: function (suppliers) {
-    localStorage.setItem("sc_suppliers_clean", JSON.stringify(suppliers));
-  },
-
-  addSupplier: function (supplier) {
-    const list = this.getSuppliers();
-    supplier.id = Date.now();
-    list.push(supplier);
-    this.saveSuppliers(list);
-    return supplier;
-  },
-
-  deleteSupplier: function (id) {
-    const list = this.getSuppliers();
-    const filtered = list.filter(s => Number(s.id) !== Number(id));
-    this.saveSuppliers(filtered);
-    return true;
-  },
-
-  // Reset all data completely
-  clearAllData: function () {
-    localStorage.removeItem("sc_products_clean");
-    localStorage.removeItem("sc_customers_clean");
-    localStorage.removeItem("sc_orders_clean");
-    localStorage.removeItem("sc_suppliers_clean");
+  // ============================================================================
+  // SUPPLIERS BACKEND APIs
+  // ============================================================================
+  suppliers: {
+    cached: [],
+    getAll: async function () {
+      const res = await request("/api/suppliers", { method: "GET" });
+      if (res.ok) {
+        this.cached = res.data;
+        return res.data;
+      }
+      return this.cached;
+    },
+    add: async function (sup) {
+      const res = await request("/api/suppliers", {
+        method: "POST",
+        body: JSON.stringify(sup)
+      });
+      if (res.ok) {
+        this.cached.push(res.data);
+        return res.data;
+      }
+      return null;
+    },
+    delete: async function (id) {
+      const res = await request(`/api/suppliers/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        this.cached = this.cached.filter(s => Number(s.id) !== Number(id));
+        return true;
+      }
+      return false;
+    }
   }
 };

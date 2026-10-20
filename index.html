@@ -8,11 +8,140 @@
 </head>
 <body>
 
+  <!-- ============================================================================
+       AUTHENTICATION OVERLAY (LOGIN, REGISTRATION & EMAIL VERIFICATION)
+       ============================================================================ -->
+  <div id="authOverlay" class="auth-overlay">
+    <div class="auth-modal">
+      <div class="auth-header">
+        <div class="brand-title" style="justify-content: center; margin-bottom: 0.35rem; color: var(--text-dark);">
+          <span>ATELIER</span>
+          <span class="brand-dot"></span>
+        </div>
+        <h2 id="authModalTitle">Sign In to Atelier</h2>
+        <p id="authModalSubtitle">Secure access to inventory, orders, and studio metrics</p>
+      </div>
+
+      <!-- Auth Tabs: Sign In / Create Account -->
+      <div class="auth-tabs" id="authTabsContainer">
+        <button class="auth-tab-btn active" id="tabSignInBtn" onclick="switchAuthMode('login')">Sign In</button>
+        <button class="auth-tab-btn" id="tabRegisterBtn" onclick="switchAuthMode('register')">Create Account</button>
+      </div>
+
+      <!-- Alert Box inside Auth Modal -->
+      <div id="authAlert" class="alert-box"></div>
+
+      <!-- FORM 1: LOGIN -->
+      <form id="loginForm">
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" placeholder="manager@stylecraft.in" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-burgundy" style="width: 100%;">Sign In</button>
+      </form>
+
+      <!-- FORM 2: REGISTER -->
+      <form id="registerForm" style="display: none;">
+        <div class="form-group" style="margin-bottom: 0.85rem;">
+          <label for="regName">Full Name</label>
+          <input type="text" id="regName" placeholder="e.g. Gaurav Bhardwaj" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 0.85rem;">
+          <label for="regEmail">Email Address</label>
+          <input type="email" id="regEmail" placeholder="your.name@stylecraft.in" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 0.85rem;">
+          <label for="regPassword">Create Password</label>
+          <input type="password" id="regPassword" placeholder="At least 6 characters" minlength="6" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+          <label for="regOutlet">Store Branch / Outlet</label>
+          <input type="text" id="regOutlet" placeholder="e.g. Flagship Arcade" required>
+        </div>
+        <button type="submit" class="btn btn-burgundy" style="width: 100%;">Create Account & Verify Email</button>
+      </form>
+
+      <!-- FORM 3: EMAIL VERIFICATION -->
+      <form id="verificationForm" style="display: none;">
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem; text-align: center;">
+          A 6-digit verification code has been generated for: <strong id="verifyEmailTarget" style="color: var(--text-dark);"></strong>
+        </p>
+
+        <!-- Simulated Email Inbox Notification Pill -->
+        <div class="code-hint-pill" id="simulatedCodeHint" style="display: none;">
+          Verification Code: <strong id="codeHintValue" style="letter-spacing: 2px; font-size: 1rem;"></strong>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+          <label for="verifyCodeInput">Enter 6-Digit Code</label>
+          <input 
+            type="text" 
+            id="verifyCodeInput" 
+            placeholder="e.g. 748291" 
+            maxlength="6" 
+            style="letter-spacing: 4px; text-align: center; font-size: 1.2rem; font-weight: 700;" 
+            required>
+        </div>
+
+        <button type="submit" class="btn btn-burgundy" style="width: 100%; margin-bottom: 0.75rem;">
+          Verify Email & Access Atelier
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" style="width: 100%;" onclick="resendVerificationCode()">
+          Resend Verification Code
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ============================================================================
+       PROFILE SETTINGS MODAL
+       ============================================================================ -->
+  <div id="profileModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="card-header">
+        <h2>Manager Profile Settings</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeProfileModal()">Close</button>
+      </div>
+      <div id="profileModalAlert" class="alert-box"></div>
+      <form id="profileEditForm">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="profEditName">Full Name</label>
+            <input type="text" id="profEditName" required>
+          </div>
+          <div class="form-group">
+            <label for="profEditEmail">Registered Email</label>
+            <input type="email" id="profEditEmail" disabled style="background-color: #f5f1eb;">
+            <small style="color: var(--text-muted);">Verified backend identifier</small>
+          </div>
+          <div class="form-group">
+            <label for="profEditPhone">Contact Phone</label>
+            <input type="tel" id="profEditPhone" placeholder="Mobile number">
+          </div>
+          <div class="form-group full-width">
+            <label for="profEditOutlet">Branch Outlet</label>
+            <input type="text" id="profEditOutlet" required>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeProfileModal()">Cancel</button>
+          <button type="submit" class="btn btn-burgundy">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================================
+       APP MAIN CONTAINER
+       ============================================================================ -->
   <div class="app-container">
 
-    <!-- ============================================================================
-         CHARCOAL SIDEBAR NAVIGATION (<nav> from CSE326 Unit 2 Slide 28 & 47)
-         ============================================================================ -->
+    <!-- CHARCOAL SIDEBAR -->
     <aside class="sidebar">
       <div class="sidebar-header">
         <div class="brand-title">
@@ -74,18 +203,25 @@
         </ul>
       </nav>
 
+      <!-- Sidebar User Profile Footer -->
       <div class="sidebar-footer">
-        <div><strong>Course:</strong> CSE326 Internet Programming</div>
-        <div style="margin-top: 0.25rem;">Outlet: Main Flagship</div>
+        <div class="user-sidebar-card">
+          <div class="user-avatar-circle" id="sidebarAvatar">M</div>
+          <div class="user-info-text">
+            <div class="user-name-display" id="sidebarUserName">Manager</div>
+            <div class="user-role-display" id="sidebarUserRole">Store Manager</div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+          <button class="btn btn-secondary btn-sm" style="flex: 1;" onclick="openProfileModal()">Profile</button>
+          <button class="btn btn-danger btn-sm" style="flex: 1;" onclick="handleSignOut()">Sign Out</button>
+        </div>
       </div>
     </aside>
 
-    <!-- ============================================================================
-         MAIN WRAPPER WITH TOP HEADER AND CANVAS (<main>)
-         ============================================================================ -->
+    <!-- MAIN CANVAS -->
     <div class="main-wrapper">
 
-      <!-- Semantic Top Header (CSE326 Unit 2 Slide 46) -->
       <header class="top-header">
         <div class="top-title">
           <h1 id="pageHeaderTitle">Studio Overview</h1>
@@ -99,18 +235,11 @@
         </div>
       </header>
 
-      <!-- Main Canvas Container -->
       <main class="content-canvas">
-
-        <!-- Global Alert Notification -->
         <div id="globalNotification" class="alert-box"></div>
 
-        <!-- ========================================================================
-             VIEW 1: DASHBOARD
-             ======================================================================== -->
+        <!-- VIEW 1: DASHBOARD -->
         <section id="tab-dashboard" class="tab-pane active">
-          
-          <!-- Key Management Metrics Grid -->
           <section class="stats-row">
             <article class="metric-card accent">
               <div class="metric-label">Total Products</div>
@@ -137,7 +266,6 @@
             </article>
           </section>
 
-          <!-- Storage Capacity Progress Card (<progress> from Unit 2 Slide 78) -->
           <section class="card">
             <div class="card-header">
               <h3>Boutique Storage Capacity</h3>
@@ -150,10 +278,7 @@
             </div>
           </section>
 
-          <!-- Side-by-Side: Low Stock Alerts & Recent Orders -->
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1.5rem;">
-            
-            <!-- Low-Stock Table -->
             <section class="table-wrapper">
               <table>
                 <caption>Attention Required: Low Stock Items</caption>
@@ -165,13 +290,10 @@
                     <th>Action</th>
                   </tr>
                 </thead>
-                <tbody id="dashLowStockTable">
-                  <!-- Rendered via JS -->
-                </tbody>
+                <tbody id="dashLowStockTable"></tbody>
               </table>
             </section>
 
-            <!-- Recent Orders Table -->
             <section class="table-wrapper">
               <table>
                 <caption>Recent Customer Orders</caption>
@@ -183,21 +305,14 @@
                     <th>Status</th>
                   </tr>
                 </thead>
-                <tbody id="dashRecentOrdersTable">
-                  <!-- Rendered via JS -->
-                </tbody>
+                <tbody id="dashRecentOrdersTable"></tbody>
               </table>
             </section>
-
           </div>
         </section>
 
-        <!-- ========================================================================
-             VIEW 2: PRODUCTS & CATALOG (ADD / EDIT)
-             ======================================================================== -->
+        <!-- VIEW 2: PRODUCTS & CATALOG -->
         <section id="tab-products" class="tab-pane">
-
-          <!-- Add / Edit Garment Form Card (<form>, <fieldset>, <legend>) -->
           <div class="card" id="productFormCard" style="display: none;">
             <div class="card-header">
               <h2 id="productFormHeading">Add New Clothing Garment</h2>
@@ -205,7 +320,6 @@
             </div>
 
             <form id="productForm">
-              <!-- Fieldset 1: Apparel Identity -->
               <fieldset>
                 <legend>Garment Specifications</legend>
                 <div class="form-grid">
@@ -227,7 +341,6 @@
                     </select>
                   </div>
 
-                  <!-- Available Sizes (Checkboxes from Slide 71) -->
                   <div class="form-group">
                     <label>Available Sizes <span class="required">*</span></label>
                     <div class="radio-group" id="sizeCheckboxes">
@@ -241,12 +354,9 @@
                     </div>
                   </div>
 
-                  <!-- Colour Selection with Swatches -->
                   <div class="form-group full-width">
                     <label>Garment Colour Palette</label>
-                    <div class="color-picker-grid" id="colorPickerGrid">
-                      <!-- Rendered by JS -->
-                    </div>
+                    <div class="color-picker-grid" id="colorPickerGrid"></div>
                     <input type="hidden" id="prodColorName" value="Deep Indigo">
                     <input type="hidden" id="prodColorHex" value="#1f2937">
                   </div>
@@ -258,7 +368,6 @@
                 </div>
               </fieldset>
 
-              <!-- Fieldset 2: Pricing & Stock Control -->
               <fieldset>
                 <legend>Pricing & Stock Inventory</legend>
                 <div class="form-grid">
@@ -288,7 +397,6 @@
                     <label for="prodSupplier">Textile Manufacturer / Mill</label>
                     <select id="prodSupplier">
                       <option value="Direct In-House Stock">Direct In-House Stock</option>
-                      <!-- Dynamically populated from registered suppliers -->
                     </select>
                   </div>
                 </div>
@@ -301,7 +409,6 @@
             </form>
           </div>
 
-          <!-- Product Catalog Table View -->
           <div class="table-wrapper">
             <table>
               <caption>Garment Collection & Catalog</caption>
@@ -316,20 +423,13 @@
                   <th>Actions</th>
                 </tr>
               </thead>
-              <tbody id="catalogTableBody">
-                <!-- Rendered by JS -->
-              </tbody>
+              <tbody id="catalogTableBody"></tbody>
             </table>
           </div>
-
         </section>
 
-        <!-- ========================================================================
-             VIEW 3: INVENTORY TRACKER (SIZE TRACKING & RESTOCKING)
-             ======================================================================== -->
+        <!-- VIEW 3: INVENTORY TRACKER -->
         <section id="tab-inventory" class="tab-pane">
-          
-          <!-- Filter Controls -->
           <div class="filter-bar">
             <div class="search-input-wrapper">
               <label for="invSearch" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">
@@ -368,7 +468,6 @@
             </div>
           </div>
 
-          <!-- Inventory Status Table -->
           <div class="table-wrapper">
             <table>
               <caption>Boutique Stock & Size-Level Allocation</caption>
@@ -382,9 +481,7 @@
                   <th>Restock Action</th>
                 </tr>
               </thead>
-              <tbody id="inventoryTrackerBody">
-                <!-- Rendered by JS -->
-              </tbody>
+              <tbody id="inventoryTrackerBody"></tbody>
               <tfoot>
                 <tr>
                   <td colspan="3"><strong>Total Garments Tracked:</strong> <span id="invCountDisplay">0</span></td>
@@ -395,12 +492,8 @@
           </div>
         </section>
 
-        <!-- ========================================================================
-             VIEW 4: ORDERS & DISPATCH (STATUSES: PENDING, PROCESSING, DELIVERED)
-             ======================================================================== -->
+        <!-- VIEW 4: ORDERS & DISPATCH -->
         <section id="tab-orders" class="tab-pane">
-
-          <!-- New Order Billing Form -->
           <div class="card">
             <div class="card-header">
               <h2>New Customer Sales Billing</h2>
@@ -412,16 +505,12 @@
                 <div class="form-grid">
                   <div class="form-group">
                     <label for="orderCustomerSelect">Select Registered Customer <span class="required">*</span></label>
-                    <select id="orderCustomerSelect" required>
-                      <!-- Dynamically filled -->
-                    </select>
+                    <select id="orderCustomerSelect" required></select>
                   </div>
 
                   <div class="form-group">
                     <label for="orderProductSelect">Select Garment <span class="required">*</span></label>
-                    <select id="orderProductSelect" required>
-                      <!-- Dynamically filled with available products -->
-                    </select>
+                    <select id="orderProductSelect" required></select>
                   </div>
 
                   <div class="form-group">
@@ -446,7 +535,6 @@
                     </select>
                   </div>
 
-                  <!-- Live Bill Display -->
                   <div class="form-group" style="background-color: #faf7f2; padding: 0.85rem; border-radius: 8px; border: 1px dashed var(--border-light);">
                     <label>Order Total Amount</label>
                     <div style="font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: var(--burgundy);" id="orderLiveTotal">
@@ -463,7 +551,6 @@
             </form>
           </div>
 
-          <!-- Order Status Table -->
           <div class="table-wrapper">
             <table>
               <caption>Order Fulfillment & Dispatch Pipeline</caption>
@@ -480,19 +567,13 @@
                   <th>Update Status</th>
                 </tr>
               </thead>
-              <tbody id="ordersLogBody">
-                <!-- Rendered by JS -->
-              </tbody>
+              <tbody id="ordersLogBody"></tbody>
             </table>
           </div>
-
         </section>
 
-        <!-- ========================================================================
-             VIEW 5: CUSTOMER DIRECTORY & PURCHASE HISTORY
-             ======================================================================== -->
+        <!-- VIEW 5: CUSTOMER DIRECTORY -->
         <section id="tab-customers" class="tab-pane">
-
           <div class="card">
             <div class="card-header">
               <h2>Register New Customer</h2>
@@ -522,7 +603,6 @@
             </form>
           </div>
 
-          <!-- Customer Table -->
           <div class="table-wrapper">
             <table>
               <caption>Boutique Customer Directory</caption>
@@ -537,13 +617,10 @@
                   <th>History</th>
                 </tr>
               </thead>
-              <tbody id="customerTableBody">
-                <!-- Rendered by JS -->
-              </tbody>
+              <tbody id="customerTableBody"></tbody>
             </table>
           </div>
 
-          <!-- Customer Order History Modal / Drawer -->
           <div class="card" id="customerHistoryCard" style="display: none; border-left: 4px solid var(--burgundy);">
             <div class="card-header">
               <h3 id="historyCardTitle">Customer Purchase History</h3>
@@ -560,35 +637,25 @@
                     <th>Status</th>
                   </tr>
                 </thead>
-                <tbody id="historyTableBody">
-                  <!-- Rendered by JS -->
-                </tbody>
+                <tbody id="historyTableBody"></tbody>
               </table>
             </div>
           </div>
-
         </section>
 
-        <!-- ========================================================================
-             VIEW 6: SALES REPORTS & ANALYTICS
-             ======================================================================== -->
+        <!-- VIEW 6: SALES REPORTS -->
         <section id="tab-reports" class="tab-pane">
-
-          <!-- Sales by Category Chart Card -->
           <div class="chart-container">
             <div class="card-header">
               <h2>Revenue by Garment Category</h2>
               <span style="font-size: 0.8rem; color: var(--text-muted);">Real-time billing distribution</span>
             </div>
-            <div class="bar-chart" id="categoryBarChart">
-              <!-- Rendered via JS -->
-            </div>
-            <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center;" id="chartHelperText">
+            <div class="bar-chart" id="categoryBarChart"></div>
+            <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center;">
               Hover over columns to view generated revenue in INR.
             </p>
           </div>
 
-          <!-- Best-Selling Products Leaderboard Table -->
           <div class="table-wrapper">
             <table>
               <caption>Best-Selling Products Leaderboard</caption>
@@ -601,19 +668,13 @@
                   <th>Revenue Generated</th>
                 </tr>
               </thead>
-              <tbody id="reportsBestSellersBody">
-                <!-- Rendered by JS -->
-              </tbody>
+              <tbody id="reportsBestSellersBody"></tbody>
             </table>
           </div>
-
         </section>
 
-        <!-- ========================================================================
-             VIEW 7: TEXTILE SUPPLIERS & VENDORS
-             ======================================================================== -->
+        <!-- VIEW 7: SUPPLIERS -->
         <section id="tab-suppliers" class="tab-pane">
-          
           <div class="card">
             <div class="card-header">
               <h2>Register Fabric Mill / Manufacturer</h2>
@@ -660,15 +721,11 @@
                   <th>Action</th>
                 </tr>
               </thead>
-              <tbody id="suppliersTableBody">
-                <!-- Rendered by JS -->
-              </tbody>
+              <tbody id="suppliersTableBody"></tbody>
             </table>
           </div>
-
         </section>
 
-        <!-- Academic & Semantic Note (CSE326 Unit 2 Slide 51) -->
         <aside class="info-card">
           <strong>Curriculum Alignment Note (CSE326):</strong>
           This solution demonstrates HTML5 semantic document structure (<code style="color: var(--burgundy);">&lt;header&gt;</code>, <code style="color: var(--burgundy);">&lt;nav&gt;</code>, <code style="color: var(--burgundy);">&lt;main&gt;</code>, <code style="color: var(--burgundy);">&lt;section&gt;</code>, <code style="color: var(--burgundy);">&lt;article&gt;</code>, <code style="color: var(--burgundy);">&lt;aside&gt;</code>, <code style="color: var(--burgundy);">&lt;footer&gt;</code>), form validation with <code style="color: var(--burgundy);">&lt;fieldset&gt;</code> and <code style="color: var(--burgundy);">&lt;legend&gt;</code>, and data presentation using <code style="color: var(--burgundy);">&lt;table&gt;</code>, <code style="color: var(--burgundy);">&lt;progress&gt;</code>, <code style="color: var(--burgundy);">&lt;del&gt;</code>, and <code style="color: var(--burgundy);">&lt;ins&gt;</code>.
@@ -676,7 +733,6 @@
 
       </main>
 
-      <!-- Semantic Footer (<address> & <small> from Slide 52, 54, 126) -->
       <footer>
         <div class="footer-content">
           <div>
@@ -704,8 +760,7 @@
   <script src="db.js"></script>
   <script>
     // ==============================================================================
-    // Clean Interface Logic: Zero Mock Data, Fully Interactive
-    // Student: slayrski (CSE326)
+    // Application Logic Connected to Backend
     // ==============================================================================
 
     const COLOR_PALETTE = [
@@ -719,9 +774,200 @@
       { name: "Dusty Rose", hex: "#b76e79" }
     ];
 
+    let pendingVerificationEmail = "";
     let editingProductId = null;
 
-    // Tab Headers definition
+    // --- Authentication UI Handling ---
+    function showAuthAlert(msg, isSuccess = true) {
+      const box = document.getElementById("authAlert");
+      box.className = "alert-box " + (isSuccess ? "alert-success" : "alert-danger");
+      box.textContent = msg;
+      box.style.display = "block";
+    }
+
+    function hideAuthAlert() {
+      document.getElementById("authAlert").style.display = "none";
+    }
+
+    function switchAuthMode(mode) {
+      hideAuthAlert();
+      const loginForm = document.getElementById("loginForm");
+      const regForm = document.getElementById("registerForm");
+      const verForm = document.getElementById("verificationForm");
+      const tabSignIn = document.getElementById("tabSignInBtn");
+      const tabReg = document.getElementById("tabRegisterBtn");
+      const tabs = document.getElementById("authTabsContainer");
+      const title = document.getElementById("authModalTitle");
+      const sub = document.getElementById("authModalSubtitle");
+
+      if (mode === "login") {
+        tabs.style.display = "flex";
+        loginForm.style.display = "block";
+        regForm.style.display = "none";
+        verForm.style.display = "none";
+        tabSignIn.classList.add("active");
+        tabReg.classList.remove("active");
+        title.textContent = "Sign In to Atelier";
+        sub.textContent = "Secure access to inventory, orders, and studio metrics";
+      } else if (mode === "register") {
+        tabs.style.display = "flex";
+        loginForm.style.display = "none";
+        regForm.style.display = "block";
+        verForm.style.display = "none";
+        tabSignIn.classList.remove("active");
+        tabReg.classList.add("active");
+        title.textContent = "Create Manager Account";
+        sub.textContent = "Register profile with email verification on backend";
+      } else if (mode === "verify") {
+        tabs.style.display = "none";
+        loginForm.style.display = "none";
+        regForm.style.display = "none";
+        verForm.style.display = "block";
+        title.textContent = "Verify Your Email";
+        sub.textContent = "Enter the 6-digit confirmation code generated by backend";
+      }
+    }
+
+    // Register Form Submit
+    document.getElementById("registerForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      hideAuthAlert();
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const outlet = document.getElementById("regOutlet").value.trim();
+
+      const res = await DB.auth.register(name, email, password, outlet);
+      if (res.ok) {
+        pendingVerificationEmail = email;
+        document.getElementById("verifyEmailTarget").textContent = email;
+
+        // Show the verification hint pill (simulated email inbox delivery)
+        if (res.data.verificationCode) {
+          document.getElementById("codeHintValue").textContent = res.data.verificationCode;
+          document.getElementById("simulatedCodeHint").style.display = "block";
+        }
+
+        switchAuthMode("verify");
+        showAuthAlert("Account created in backend database! Verification code ready below.", true);
+      } else {
+        showAuthAlert(res.data.message || "Failed to register account.", false);
+      }
+    });
+
+    // Verification Form Submit
+    document.getElementById("verificationForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      hideAuthAlert();
+      const code = document.getElementById("verifyCodeInput").value.trim();
+      const res = await DB.auth.verifyEmail(pendingVerificationEmail, code);
+
+      if (res.ok) {
+        document.getElementById("authOverlay").style.display = "none";
+        updateUserUI(res.data.user);
+        notify(`Welcome to StyleCraft Atelier, ${res.data.user.name}! Email verified.`, true);
+        await refreshAll();
+      } else {
+        showAuthAlert(res.data.message || "Verification code invalid.", false);
+      }
+    });
+
+    async function resendVerificationCode() {
+      if (!pendingVerificationEmail) return;
+      const res = await DB.auth.resendCode(pendingVerificationEmail);
+      if (res.ok) {
+        if (res.data.verificationCode) {
+          document.getElementById("codeHintValue").textContent = res.data.verificationCode;
+          document.getElementById("simulatedCodeHint").style.display = "block";
+        }
+        showAuthAlert("A new verification code was generated by the backend.", true);
+      }
+    }
+
+    // Login Form Submit
+    document.getElementById("loginForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      hideAuthAlert();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      const res = await DB.auth.login(email, password);
+      if (res.ok) {
+        document.getElementById("authOverlay").style.display = "none";
+        updateUserUI(res.data.user);
+        notify(`Signed in as ${res.data.user.name}.`, true);
+        await refreshAll();
+      } else if (res.data && res.data.requiresVerification) {
+        pendingVerificationEmail = res.data.email;
+        document.getElementById("verifyEmailTarget").textContent = res.data.email;
+        switchAuthMode("verify");
+        showAuthAlert("Your email address is pending verification. Please verify below.", false);
+      } else {
+        showAuthAlert(res.data.message || "Invalid credentials.", false);
+      }
+    });
+
+    function updateUserUI(user) {
+      if (!user) return;
+      const initials = (user.name || "Manager").split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
+      document.getElementById("sidebarAvatar").textContent = initials;
+      document.getElementById("sidebarUserName").textContent = user.name;
+      document.getElementById("sidebarUserRole").textContent = `${user.role} • ${user.outlet || 'Boutique'}`;
+    }
+
+    async function handleSignOut() {
+      if (confirm("Sign out of current manager session?")) {
+        await DB.auth.logout();
+        document.getElementById("authOverlay").style.display = "flex";
+        switchAuthMode("login");
+      }
+    }
+
+    // Profile Modal
+    function openProfileModal() {
+      const user = DB.auth.getCurrentUser();
+      if (!user) return;
+      document.getElementById("profEditName").value = user.name || "";
+      document.getElementById("profEditEmail").value = user.email || "";
+      document.getElementById("profEditPhone").value = user.phone || "";
+      document.getElementById("profEditOutlet").value = user.outlet || "Flagship Boutique";
+      document.getElementById("profileModalAlert").style.display = "none";
+      document.getElementById("profileModal").style.display = "flex";
+    }
+
+    function closeProfileModal() {
+      document.getElementById("profileModal").style.display = "none";
+    }
+
+    document.getElementById("profileEditForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const name = document.getElementById("profEditName").value.trim();
+      const phone = document.getElementById("profEditPhone").value.trim();
+      const outlet = document.getElementById("profEditOutlet").value.trim();
+
+      const res = await DB.auth.updateProfile({ name, phone, outlet });
+      if (res.ok) {
+        updateUserUI(res.data.user);
+        closeProfileModal();
+        notify("Manager profile successfully updated on backend.", true);
+      } else {
+        const al = document.getElementById("profileModalAlert");
+        al.className = "alert-box alert-danger";
+        al.textContent = res.data.message || "Failed to update profile.";
+        al.style.display = "block";
+      }
+    });
+
+    // Alert Notification in App
+    function notify(message, isSuccess = true) {
+      const banner = document.getElementById("globalNotification");
+      banner.className = "alert-box " + (isSuccess ? "alert-success" : "alert-danger");
+      banner.textContent = message;
+      banner.style.display = "block";
+      setTimeout(() => { banner.style.display = "none"; }, 4000);
+    }
+
+    // --- Tab Switching ---
     const TAB_HEADERS = {
       "tab-dashboard": { title: "Studio Overview", sub: "Monitoring apparel catalog, daily sales, and stock health" },
       "tab-products": { title: "Products & Catalog", sub: "Create, configure, and curate apparel specifications" },
@@ -757,19 +1003,10 @@
       });
     });
 
-    // Alert Notification
-    function notify(message, isSuccess = true) {
-      const banner = document.getElementById("globalNotification");
-      banner.className = "alert-box " + (isSuccess ? "alert-success" : "alert-danger");
-      banner.textContent = message;
-      banner.style.display = "block";
-      setTimeout(() => { banner.style.display = "none"; }, 4000);
-    }
-
     // --- 1. DASHBOARD ---
-    function renderDashboard() {
-      const products = DB.getProducts();
-      const orders = DB.getOrders();
+    async function renderDashboard() {
+      const products = await DB.products.getAll();
+      const orders = await DB.orders.getAll();
 
       let totalStockUnits = 0;
       let lowStockCount = 0;
@@ -791,7 +1028,6 @@
       document.getElementById("metricLowStock").textContent = lowStockCount;
       document.getElementById("metricPendingOrders").textContent = pendingOrdersCount;
 
-      // Warehouse Capacity
       const maxCap = 100;
       const pct = Math.min(100, Math.round((totalStockUnits / maxCap) * 100));
       const bar = document.getElementById("storageProgressBar");
@@ -799,7 +1035,6 @@
       document.getElementById("storageCapacityText").textContent = `${pct}% Capacity`;
       document.getElementById("totalUnitsCount").textContent = totalStockUnits;
 
-      // Dashboard Low Stock Table
       const lowBody = document.getElementById("dashLowStockTable");
       const lowList = products.filter(p => Number(p.stock) <= Number(p.minThreshold));
       if (lowList.length === 0) {
@@ -827,7 +1062,6 @@
         });
       }
 
-      // Dashboard Recent Orders
       const recentOrdersBody = document.getElementById("dashRecentOrdersTable");
       if (orders.length === 0) {
         recentOrdersBody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No customer orders recorded yet.</td></tr>`;
@@ -869,9 +1103,9 @@
       if (grid.firstChild) grid.firstChild.classList.add("selected");
     }
 
-    function populateSupplierSelectInForm() {
+    async function populateSupplierSelectInForm() {
       const select = document.getElementById("prodSupplier");
-      const suppliers = DB.getSuppliers();
+      const suppliers = await DB.suppliers.getAll();
       select.innerHTML = '<option value="Direct In-House Stock">Direct In-House Stock</option>';
       suppliers.forEach(s => {
         const opt = document.createElement("option");
@@ -898,8 +1132,8 @@
       document.getElementById("productFormCard").style.display = "none";
     }
 
-    function renderCatalog() {
-      const products = DB.getProducts();
+    async function renderCatalog() {
+      const products = await DB.products.getAll();
       const tbody = document.getElementById("catalogTableBody");
       tbody.innerHTML = "";
 
@@ -952,7 +1186,7 @@
     }
 
     function editProduct(id) {
-      const p = DB.getProductById(id);
+      const p = DB.products.getById(id);
       if (!p) return;
       editingProductId = p.id;
       document.getElementById("productFormHeading").textContent = `Edit Garment: ${p.name}`;
@@ -984,16 +1218,16 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function deleteProduct(id) {
-      const p = DB.getProductById(id);
+    async function deleteProduct(id) {
+      const p = DB.products.getById(id);
       if (p && confirm(`Remove "${p.name}" from catalog?`)) {
-        DB.deleteProduct(id);
-        notify(`Removed "${p.name}" from catalog.`, true);
-        refreshAll();
+        await DB.products.delete(id);
+        notify(`Removed "${p.name}" from backend catalog.`, true);
+        await refreshAll();
       }
     }
 
-    document.getElementById("productForm").addEventListener("submit", function (e) {
+    document.getElementById("productForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       const name = document.getElementById("prodName").value.trim();
       const category = document.getElementById("prodCategory").value;
@@ -1022,7 +1256,7 @@
       }
 
       if (editingProductId) {
-        const item = DB.getProductById(editingProductId);
+        const item = DB.products.getById(editingProductId);
         if (item) {
           item.name = name;
           item.category = category;
@@ -1035,26 +1269,26 @@
           item.colorName = colorName;
           item.colorHex = colorHex;
           item.sizes = sizes;
-          DB.updateProduct(item);
-          notify(`Updated "${name}" successfully.`, true);
+          await DB.products.update(item);
+          notify(`Updated "${name}" in backend database.`, true);
         }
       } else {
         const newProd = {
           name, category, sizes, colorName, colorHex,
           originalPrice, salePrice, stock, minThreshold,
-          supplier, description, dateAdded: new Date().toISOString().split("T")[0]
+          supplier, description
         };
-        DB.addProduct(newProd);
-        notify(`Added "${name}" to collection.`, true);
+        await DB.products.add(newProd);
+        notify(`Saved "${name}" to backend collection.`, true);
       }
 
       closeProductForm();
-      refreshAll();
+      await refreshAll();
     });
 
     // --- 3. INVENTORY TRACKER ---
-    function renderInventoryTracker() {
-      const products = DB.getProducts();
+    async function renderInventoryTracker() {
+      const products = await DB.products.getAll();
       const search = document.getElementById("invSearch").value.toLowerCase().trim();
       const cat = document.getElementById("invCatFilter").value;
       const health = document.getElementById("invHealthFilter").value;
@@ -1125,13 +1359,13 @@
       document.getElementById("invSumDisplay").textContent = unitsSum;
     }
 
-    function quickRestock(id) {
-      const p = DB.getProductById(id);
+    async function quickRestock(id) {
+      const p = DB.products.getById(id);
       if (p) {
         p.stock = Number(p.stock) + 10;
-        DB.updateProduct(p);
-        notify(`Restocked 10 units of "${p.name}". Stock is now ${p.stock}.`, true);
-        refreshAll();
+        await DB.products.update(p);
+        notify(`Restocked 10 units of "${p.name}". Saved to backend.`, true);
+        await refreshAll();
       }
     }
 
@@ -1140,9 +1374,9 @@
     document.getElementById("invHealthFilter").addEventListener("change", renderInventoryTracker);
 
     // --- 4. ORDERS & BILLING ---
-    function populateOrderDropdowns() {
+    async function populateOrderDropdowns() {
       const custSelect = document.getElementById("orderCustomerSelect");
-      const customers = DB.getCustomers();
+      const customers = await DB.customers.getAll();
       custSelect.innerHTML = '<option value="" disabled selected>-- Select registered client --</option>';
       if (customers.length === 0) {
         custSelect.innerHTML = '<option value="" disabled selected>No clients registered. Add a client first.</option>';
@@ -1156,7 +1390,7 @@
       }
 
       const prodSelect = document.getElementById("orderProductSelect");
-      const products = DB.getProducts();
+      const products = await DB.products.getAll();
       prodSelect.innerHTML = '<option value="" disabled selected>-- Select garment --</option>';
       if (products.length === 0) {
         prodSelect.innerHTML = '<option value="" disabled selected>No garments in stock. Add products first.</option>';
@@ -1222,8 +1456,8 @@
     document.getElementById("orderProductSelect").addEventListener("change", updateOrderCalculation);
     document.getElementById("orderQty").addEventListener("input", updateOrderCalculation);
 
-    function renderOrdersLog() {
-      const orders = DB.getOrders();
+    async function renderOrdersLog() {
+      const orders = await DB.orders.getAll();
       const tbody = document.getElementById("ordersLogBody");
       tbody.innerHTML = "";
 
@@ -1268,13 +1502,13 @@
       });
     }
 
-    function changeOrderStatus(orderId, status) {
-      DB.updateOrderStatus(orderId, status);
-      notify(`Order ${orderId} status set to ${status}.`, true);
-      refreshAll();
+    async function changeOrderStatus(orderId, status) {
+      await DB.orders.updateStatus(orderId, status);
+      notify(`Order ${orderId} updated to ${status} in backend.`, true);
+      await refreshAll();
     }
 
-    document.getElementById("billingForm").addEventListener("submit", function (e) {
+    document.getElementById("billingForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       const custSelect = document.getElementById("orderCustomerSelect");
       const prodSelect = document.getElementById("orderProductSelect");
@@ -1303,7 +1537,7 @@
 
       const price = parseFloat(selectedProd.getAttribute("data-price"));
       const custId = selectedCust.value;
-      const customers = DB.getCustomers();
+      const customers = await DB.customers.getAll();
       const client = customers.find(c => Number(c.id) === Number(custId));
 
       const newOrder = {
@@ -1322,17 +1556,20 @@
         status: "Pending"
       };
 
-      DB.addOrder(newOrder);
-      notify(`Order recorded for ${newOrder.customerName}! Total: ₹${price * qty}.`, true);
-
-      document.getElementById("billingForm").reset();
-      refreshAll();
-      updateOrderCalculation();
+      const result = await DB.orders.add(newOrder);
+      if (result) {
+        notify(`Order recorded in backend database for ${newOrder.customerName}! Total: ₹${price * qty}.`, true);
+        document.getElementById("billingForm").reset();
+        await refreshAll();
+        updateOrderCalculation();
+      } else {
+        notify("Failed to save order to backend.", false);
+      }
     });
 
     // --- 5. CUSTOMER DIRECTORY ---
-    function renderCustomerDirectory() {
-      const customers = DB.getCustomers();
+    async function renderCustomerDirectory() {
+      const customers = await DB.customers.getAll();
       const tbody = document.getElementById("customerTableBody");
       tbody.innerHTML = "";
 
@@ -1366,8 +1603,8 @@
       });
     }
 
-    function viewCustomerHistory(custId, custName) {
-      const orders = DB.getOrders();
+    async function viewCustomerHistory(custId, custName) {
+      const orders = await DB.orders.getAll();
       const clientOrders = orders.filter(o => Number(o.customerId) === Number(custId) || o.customerName === custName);
       const historyCard = document.getElementById("customerHistoryCard");
       const title = document.getElementById("historyCardTitle");
@@ -1404,23 +1641,25 @@
       document.getElementById("customerHistoryCard").style.display = "none";
     }
 
-    document.getElementById("customerForm").addEventListener("submit", function (e) {
+    document.getElementById("customerForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       const name = document.getElementById("custName").value.trim();
       const phone = document.getElementById("custPhone").value.trim();
       const email = document.getElementById("custEmail").value.trim();
       const city = document.getElementById("custCity").value.trim();
 
-      DB.addCustomer({ name, phone, email, city });
-      notify(`Customer "${name}" added to directory.`, true);
-      document.getElementById("customerForm").reset();
-      refreshAll();
+      const res = await DB.customers.add({ name, phone, email, city });
+      if (res) {
+        notify(`Customer "${name}" saved to backend directory.`, true);
+        document.getElementById("customerForm").reset();
+        await refreshAll();
+      }
     });
 
     // --- 6. SALES REPORTS ---
-    function renderReports() {
-      const orders = DB.getOrders();
-      const products = DB.getProducts();
+    async function renderReports() {
+      const orders = await DB.orders.getAll();
+      const products = await DB.products.getAll();
 
       const catRevenue = {
         "Outerwear": 0, "Shirts": 0, "Denim": 0,
@@ -1461,7 +1700,6 @@
         });
       }
 
-      // Best Sellers
       const bestSellersBody = document.getElementById("reportsBestSellersBody");
       bestSellersBody.innerHTML = "";
       const sortedItems = Object.values(itemSales).sort((a, b) => b.revenue - a.revenue);
@@ -1485,8 +1723,8 @@
     }
 
     // --- 7. SUPPLIERS ---
-    function renderSuppliers() {
-      const suppliers = DB.getSuppliers();
+    async function renderSuppliers() {
+      const suppliers = await DB.suppliers.getAll();
       const tbody = document.getElementById("suppliersTableBody");
       tbody.innerHTML = "";
 
@@ -1517,15 +1755,15 @@
       });
     }
 
-    function removeSupplier(id) {
+    async function removeSupplier(id) {
       if (confirm("Remove this textile mill from directory?")) {
-        DB.deleteSupplier(id);
-        notify("Supplier removed.", true);
-        refreshAll();
+        await DB.suppliers.delete(id);
+        notify("Supplier removed from backend.", true);
+        await refreshAll();
       }
     }
 
-    document.getElementById("supplierForm").addEventListener("submit", function (e) {
+    document.getElementById("supplierForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       const name = document.getElementById("supName").value.trim();
       const contactPerson = document.getElementById("supContact").value.trim();
@@ -1533,31 +1771,50 @@
       const city = document.getElementById("supCity").value.trim();
       const category = document.getElementById("supCategory").value.trim();
 
-      DB.addSupplier({ name, contactPerson, phone, city, category });
-      notify(`Supplier "${name}" registered.`, true);
-      document.getElementById("supplierForm").reset();
-      refreshAll();
+      const res = await DB.suppliers.add({ name, contactPerson, phone, city, category });
+      if (res) {
+        notify(`Supplier "${name}" saved to backend.`, true);
+        document.getElementById("supplierForm").reset();
+        await refreshAll();
+      }
     });
 
     // --- Master Refresh ---
-    function refreshAll() {
-      renderDashboard();
-      renderCatalog();
-      renderInventoryTracker();
-      populateOrderDropdowns();
-      renderOrdersLog();
-      renderCustomerDirectory();
-      renderReports();
-      renderSuppliers();
+    async function refreshAll() {
+      await Promise.all([
+        renderDashboard(),
+        renderCatalog(),
+        renderInventoryTracker(),
+        populateOrderDropdowns(),
+        renderOrdersLog(),
+        renderCustomerDirectory(),
+        renderReports(),
+        renderSuppliers()
+      ]);
     }
 
-    // Startup
-    document.addEventListener("DOMContentLoaded", () => {
+    // --- Startup Check ---
+    document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("currentDateDisplay").textContent = new Date().toLocaleDateString("en-US", {
         month: "short", day: "numeric", year: "numeric"
       });
       initColorPicker();
-      refreshAll();
+
+      // Check Authentication state with backend
+      const token = DB.auth.getToken();
+      if (token) {
+        const profileRes = await DB.auth.getProfile();
+        if (profileRes.ok && profileRes.data.user) {
+          document.getElementById("authOverlay").style.display = "none";
+          updateUserUI(profileRes.data.user);
+          await refreshAll();
+          return;
+        }
+      }
+
+      // If not authenticated, display login modal
+      document.getElementById("authOverlay").style.display = "flex";
+      switchAuthMode("login");
     });
   </script>
 
