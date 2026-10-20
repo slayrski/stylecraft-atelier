@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StyleCraft Atelier — Clothing Store & Inventory</title>
+  <title>StyleCraft Atelier — Clothing Store & Inventory Management</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -76,7 +76,7 @@
 
       <div class="sidebar-footer">
         <div><strong>Course:</strong> CSE326 Internet Programming</div>
-        <div style="margin-top: 0.2rem;">Outlet: Main Flagship</div>
+        <div style="margin-top: 0.25rem;">Outlet: Main Flagship</div>
       </div>
     </aside>
 
@@ -115,7 +115,7 @@
             <article class="metric-card accent">
               <div class="metric-label">Total Products</div>
               <div class="metric-value" id="metricTotalProducts">0</div>
-              <div class="metric-sub">Garments across all collections</div>
+              <div class="metric-sub">Garments in current catalog</div>
             </article>
 
             <article class="metric-card">
@@ -211,7 +211,7 @@
                 <div class="form-grid">
                   <div class="form-group full-width">
                     <label for="prodName">Garment Name <span class="required">*</span></label>
-                    <input type="text" id="prodName" name="prodName" placeholder="e.g. Silk Charmeuse Evening Dress" required>
+                    <input type="text" id="prodName" name="prodName" placeholder="e.g. Linen Blend Summer Shirt" required>
                   </div>
 
                   <div class="form-group">
@@ -253,7 +253,7 @@
 
                   <div class="form-group full-width">
                     <label for="prodDesc">Fabric & Silhouette Description</label>
-                    <textarea id="prodDesc" placeholder="e.g. 100% fine Egyptian cotton weave, French seam construction..."></textarea>
+                    <textarea id="prodDesc" placeholder="Specify fabric composition (e.g. 100% fine cotton weave, tailored fit, wash instructions)..."></textarea>
                   </div>
                 </div>
               </fieldset>
@@ -264,13 +264,13 @@
                 <div class="form-grid">
                   <div class="form-group">
                     <label for="prodOriginalPrice">Original MRP (₹) <span class="required">*</span></label>
-                    <input type="number" id="prodOriginalPrice" min="1" step="1" placeholder="4999" required>
+                    <input type="number" id="prodOriginalPrice" min="1" step="1" placeholder="2999" required>
                     <small style="color: var(--text-muted);">Displays as crossed-out <del>MRP</del></small>
                   </div>
 
                   <div class="form-group">
                     <label for="prodSalePrice">Discounted Sale Price (₹) <span class="required">*</span></label>
-                    <input type="number" id="prodSalePrice" min="1" step="1" placeholder="3899" required>
+                    <input type="number" id="prodSalePrice" min="1" step="1" placeholder="2299" required>
                     <small style="color: var(--text-muted);">Boutique selling price (<ins>ins tag</ins>)</small>
                   </div>
 
@@ -287,10 +287,8 @@
                   <div class="form-group full-width">
                     <label for="prodSupplier">Textile Manufacturer / Mill</label>
                     <select id="prodSupplier">
-                      <option value="Bombay Apparel Ltd.">Bombay Apparel Ltd.</option>
-                      <option value="DenimCraft India">DenimCraft India</option>
-                      <option value="Vogue Fabricators">Vogue Fabricators</option>
-                      <option value="Knitwear Hub Tirupur">Knitwear Hub Tirupur</option>
+                      <option value="Direct In-House Stock">Direct In-House Stock</option>
+                      <!-- Dynamically populated from registered suppliers -->
                     </select>
                   </div>
                 </div>
@@ -429,7 +427,7 @@
                   <div class="form-group">
                     <label for="orderSizeSelect">Select Size</label>
                     <select id="orderSizeSelect">
-                      <option value="M">M</option>
+                      <option value="Standard">Standard</option>
                     </select>
                   </div>
 
@@ -585,8 +583,8 @@
             <div class="bar-chart" id="categoryBarChart">
               <!-- Rendered via JS -->
             </div>
-            <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center;">
-              Hover over columns to view generated revenue in INR (₹).
+            <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center;" id="chartHelperText">
+              Hover over columns to view generated revenue in INR.
             </p>
           </div>
 
@@ -706,7 +704,7 @@
   <script src="db.js"></script>
   <script>
     // ==============================================================================
-    // Fashion-Inspired Single Page Application Logic
+    // Clean Interface Logic: Zero Mock Data, Fully Interactive
     // Student: slayrski (CSE326)
     // ==============================================================================
 
@@ -723,7 +721,7 @@
 
     let editingProductId = null;
 
-    // --- Tab Navigation ---
+    // Tab Headers definition
     const TAB_HEADERS = {
       "tab-dashboard": { title: "Studio Overview", sub: "Monitoring apparel catalog, daily sales, and stock health" },
       "tab-products": { title: "Products & Catalog", sub: "Create, configure, and curate apparel specifications" },
@@ -759,7 +757,7 @@
       });
     });
 
-    // Alert Banner Helper
+    // Alert Notification
     function notify(message, isSuccess = true) {
       const banner = document.getElementById("globalNotification");
       banner.className = "alert-box " + (isSuccess ? "alert-success" : "alert-danger");
@@ -768,7 +766,7 @@
       setTimeout(() => { banner.style.display = "none"; }, 4000);
     }
 
-    // --- 1. DASHBOARD LOGIC ---
+    // --- 1. DASHBOARD ---
     function renderDashboard() {
       const products = DB.getProducts();
       const orders = DB.getOrders();
@@ -780,7 +778,6 @@
         if (Number(p.stock) <= Number(p.minThreshold)) lowStockCount++;
       });
 
-      // Today's Sales
       const todayStr = new Date().toISOString().split("T")[0];
       let todaySalesSum = 0;
       let pendingOrdersCount = 0;
@@ -789,17 +786,12 @@
         if (o.status === "Pending") pendingOrdersCount++;
       });
 
-      // If no orders today, show total revenue for demo
-      if (todaySalesSum === 0 && orders.length > 0) {
-        todaySalesSum = orders.reduce((sum, o) => sum + Number(o.totalPrice), 0);
-      }
-
       document.getElementById("metricTotalProducts").textContent = products.length;
       document.getElementById("metricTodaySales").textContent = "₹" + todaySalesSum.toLocaleString("en-IN");
       document.getElementById("metricLowStock").textContent = lowStockCount;
       document.getElementById("metricPendingOrders").textContent = pendingOrdersCount;
 
-      // Warehouse Capacity Progress
+      // Warehouse Capacity
       const maxCap = 100;
       const pct = Math.min(100, Math.round((totalStockUnits / maxCap) * 100));
       const bar = document.getElementById("storageProgressBar");
@@ -811,7 +803,7 @@
       const lowBody = document.getElementById("dashLowStockTable");
       const lowList = products.filter(p => Number(p.stock) <= Number(p.minThreshold));
       if (lowList.length === 0) {
-        lowBody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--status-delivered); padding: 1.5rem;">All garments are well-stocked.</td></tr>`;
+        lowBody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">All stock levels are optimal. No reorder warnings.</td></tr>`;
       } else {
         lowBody.innerHTML = "";
         lowList.forEach(item => {
@@ -837,24 +829,28 @@
 
       // Dashboard Recent Orders
       const recentOrdersBody = document.getElementById("dashRecentOrdersTable");
-      recentOrdersBody.innerHTML = "";
-      orders.slice(0, 4).forEach(o => {
-        let bClass = "badge-pending";
-        if (o.status === "Delivered") bClass = "badge-delivered";
-        else if (o.status === "Processing") bClass = "badge-process";
+      if (orders.length === 0) {
+        recentOrdersBody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No customer orders recorded yet.</td></tr>`;
+      } else {
+        recentOrdersBody.innerHTML = "";
+        orders.slice(0, 4).forEach(o => {
+          let bClass = "badge-pending";
+          if (o.status === "Delivered") bClass = "badge-delivered";
+          else if (o.status === "Processing") bClass = "badge-process";
 
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><code>${o.id}</code></td>
-          <td>${o.customerName}</td>
-          <td><strong>₹${Number(o.totalPrice).toLocaleString("en-IN")}</strong></td>
-          <td><mark class="badge ${bClass}">${o.status}</mark></td>
-        `;
-        recentOrdersBody.appendChild(tr);
-      });
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><code>${o.id}</code></td>
+            <td>${o.customerName}</td>
+            <td><strong>₹${Number(o.totalPrice).toLocaleString("en-IN")}</strong></td>
+            <td><mark class="badge ${bClass}">${o.status}</mark></td>
+          `;
+          recentOrdersBody.appendChild(tr);
+        });
+      }
     }
 
-    // --- 2. PRODUCTS & CATALOG LOGIC ---
+    // --- 2. PRODUCTS & CATALOG ---
     function initColorPicker() {
       const grid = document.getElementById("colorPickerGrid");
       grid.innerHTML = "";
@@ -870,8 +866,19 @@
         });
         grid.appendChild(item);
       });
-      // Select first by default
       if (grid.firstChild) grid.firstChild.classList.add("selected");
+    }
+
+    function populateSupplierSelectInForm() {
+      const select = document.getElementById("prodSupplier");
+      const suppliers = DB.getSuppliers();
+      select.innerHTML = '<option value="Direct In-House Stock">Direct In-House Stock</option>';
+      suppliers.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.name;
+        opt.textContent = `${s.name} (${s.city || 'Hub'})`;
+        select.appendChild(opt);
+      });
     }
 
     function openNewProductForm() {
@@ -880,6 +887,7 @@
       document.getElementById("productFormHeading").textContent = "Add New Clothing Garment";
       document.getElementById("prodSaveBtn").textContent = "Save Garment";
       document.getElementById("productFormCard").style.display = "block";
+      populateSupplierSelectInForm();
       switchAppTab("tab-products");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -895,6 +903,17 @@
       const tbody = document.getElementById("catalogTableBody");
       tbody.innerHTML = "";
 
+      if (products.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+              No garments recorded yet. Click <strong>+ New Product</strong> above to add your first apparel item.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
       products.forEach(p => {
         const sizePills = (p.sizes || []).map(s => `<span class="size-tag">${s}</span>`).join("");
         const tr = document.createElement("tr");
@@ -902,11 +921,11 @@
           <td>
             <div class="product-cell">
               <div class="thumb-preview" style="border-left: 3px solid ${p.colorHex || '#7b2236'};">
-                <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
               </div>
               <div>
                 <strong>${p.name}</strong><br>
-                <small style="color: var(--text-muted);">${p.description || "Collection piece"}</small>
+                <small style="color: var(--text-muted);">${p.description || "Boutique piece"}</small>
               </div>
             </div>
           </td>
@@ -939,6 +958,7 @@
       document.getElementById("productFormHeading").textContent = `Edit Garment: ${p.name}`;
       document.getElementById("prodSaveBtn").textContent = "Update Garment";
       document.getElementById("productFormCard").style.display = "block";
+      populateSupplierSelectInForm();
 
       document.getElementById("prodName").value = p.name;
       document.getElementById("prodCategory").value = p.category;
@@ -949,7 +969,6 @@
       document.getElementById("prodDesc").value = p.description || "";
       if (p.supplier) document.getElementById("prodSupplier").value = p.supplier;
 
-      // Color
       document.getElementById("prodColorName").value = p.colorName || "Camel";
       document.getElementById("prodColorHex").value = p.colorHex || "#c19a6b";
       document.querySelectorAll(".color-choice").forEach(c => {
@@ -957,7 +976,6 @@
         else c.classList.remove("selected");
       });
 
-      // Sizes
       const available = p.sizes || [];
       document.querySelectorAll('#sizeCheckboxes input[name="sizes"]').forEach(cb => {
         cb.checked = available.includes(cb.value);
@@ -1018,7 +1036,7 @@
           item.colorHex = colorHex;
           item.sizes = sizes;
           DB.updateProduct(item);
-          notify(`Updated "${name}" successfully!`, true);
+          notify(`Updated "${name}" successfully.`, true);
         }
       } else {
         const newProd = {
@@ -1034,7 +1052,7 @@
       refreshAll();
     });
 
-    // --- 3. INVENTORY TRACKER LOGIC ---
+    // --- 3. INVENTORY TRACKER ---
     function renderInventoryTracker() {
       const products = DB.getProducts();
       const search = document.getElementById("invSearch").value.toLowerCase().trim();
@@ -1056,8 +1074,21 @@
       });
 
       tbody.innerHTML = "";
-      let unitsSum = 0;
 
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+              No inventory records found. Add garments in the catalog to track size and stock levels.
+            </td>
+          </tr>
+        `;
+        document.getElementById("invCountDisplay").textContent = "0";
+        document.getElementById("invSumDisplay").textContent = "0";
+        return;
+      }
+
+      let unitsSum = 0;
       filtered.forEach(p => {
         unitsSum += Number(p.stock);
         const sizeBadges = (p.sizes || []).map(s => `<span class="size-tag">${s}</span>`).join("");
@@ -1108,40 +1139,46 @@
     document.getElementById("invCatFilter").addEventListener("change", renderInventoryTracker);
     document.getElementById("invHealthFilter").addEventListener("change", renderInventoryTracker);
 
-    // --- 4. ORDERS & BILLING LOGIC ---
+    // --- 4. ORDERS & BILLING ---
     function populateOrderDropdowns() {
-      // Customers
       const custSelect = document.getElementById("orderCustomerSelect");
       const customers = DB.getCustomers();
-      custSelect.innerHTML = '<option value="" disabled selected>-- Select client --</option>';
-      customers.forEach(c => {
-        const opt = document.createElement("option");
-        opt.value = c.id;
-        opt.textContent = `${c.name} (${c.phone})`;
-        custSelect.appendChild(opt);
-      });
+      custSelect.innerHTML = '<option value="" disabled selected>-- Select registered client --</option>';
+      if (customers.length === 0) {
+        custSelect.innerHTML = '<option value="" disabled selected>No clients registered. Add a client first.</option>';
+      } else {
+        customers.forEach(c => {
+          const opt = document.createElement("option");
+          opt.value = c.id;
+          opt.textContent = `${c.name} (${c.phone})`;
+          custSelect.appendChild(opt);
+        });
+      }
 
-      // Products
       const prodSelect = document.getElementById("orderProductSelect");
       const products = DB.getProducts();
       prodSelect.innerHTML = '<option value="" disabled selected>-- Select garment --</option>';
-      products.forEach(p => {
-        const opt = document.createElement("option");
-        opt.value = p.id;
-        opt.setAttribute("data-price", p.salePrice);
-        opt.setAttribute("data-stock", p.stock);
-        opt.setAttribute("data-name", p.name);
-        opt.setAttribute("data-color", p.colorName || "");
-        opt.setAttribute("data-sizes", JSON.stringify(p.sizes || ["M"]));
+      if (products.length === 0) {
+        prodSelect.innerHTML = '<option value="" disabled selected>No garments in stock. Add products first.</option>';
+      } else {
+        products.forEach(p => {
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          opt.setAttribute("data-price", p.salePrice);
+          opt.setAttribute("data-stock", p.stock);
+          opt.setAttribute("data-name", p.name);
+          opt.setAttribute("data-color", p.colorName || "");
+          opt.setAttribute("data-sizes", JSON.stringify(p.sizes || ["Standard"]));
 
-        if (p.stock === 0) {
-          opt.disabled = true;
-          opt.textContent = `${p.name} - [Out of Stock]`;
-        } else {
-          opt.textContent = `${p.name} - ₹${p.salePrice} (In Stock: ${p.stock})`;
-        }
-        prodSelect.appendChild(opt);
-      });
+          if (p.stock === 0) {
+            opt.disabled = true;
+            opt.textContent = `${p.name} - [Out of Stock]`;
+          } else {
+            opt.textContent = `${p.name} - ₹${p.salePrice} (Available: ${p.stock})`;
+          }
+          prodSelect.appendChild(opt);
+        });
+      }
     }
 
     function updateOrderCalculation() {
@@ -1162,9 +1199,8 @@
       const stock = parseInt(selected.getAttribute("data-stock"), 10) || 0;
       const qty = parseInt(qtyInput.value, 10) || 1;
 
-      // Update sizes dropdown
       try {
-        const sizes = JSON.parse(selected.getAttribute("data-sizes") || '["M"]');
+        const sizes = JSON.parse(selected.getAttribute("data-sizes") || '["Standard"]');
         sizeSelect.innerHTML = "";
         sizes.forEach(s => {
           const opt = document.createElement("option");
@@ -1190,6 +1226,17 @@
       const orders = DB.getOrders();
       const tbody = document.getElementById("ordersLogBody");
       tbody.innerHTML = "";
+
+      if (orders.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+              No customer orders recorded yet. Use the form above to generate your first invoice.
+            </td>
+          </tr>
+        `;
+        return;
+      }
 
       orders.forEach(o => {
         let bClass = "badge-pending";
@@ -1283,11 +1330,22 @@
       updateOrderCalculation();
     });
 
-    // --- 5. CUSTOMER DIRECTORY LOGIC ---
+    // --- 5. CUSTOMER DIRECTORY ---
     function renderCustomerDirectory() {
       const customers = DB.getCustomers();
       const tbody = document.getElementById("customerTableBody");
       tbody.innerHTML = "";
+
+      if (customers.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+              No clients registered yet. Use the form above to add your first customer.
+            </td>
+          </tr>
+        `;
+        return;
+      }
 
       customers.forEach(c => {
         const tr = document.createElement("tr");
@@ -1319,7 +1377,7 @@
       tbody.innerHTML = "";
 
       if (clientOrders.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 1rem;">No prior transactions on record.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">No prior transactions on record for this customer.</td></tr>`;
       } else {
         clientOrders.forEach(o => {
           let bClass = "badge-pending";
@@ -1330,7 +1388,7 @@
           tr.innerHTML = `
             <td><code>${o.id}</code></td>
             <td>${o.date}</td>
-            <td>${o.itemName} (${o.size || 'M'})</td>
+            <td>${o.itemName} (${o.size || 'Standard'})</td>
             <td><strong>₹${Number(o.totalPrice).toLocaleString("en-IN")}</strong></td>
             <td><mark class="badge ${bClass}">${o.status}</mark></td>
           `;
@@ -1359,18 +1417,16 @@
       refreshAll();
     });
 
-    // --- 6. SALES REPORTS LOGIC ---
+    // --- 6. SALES REPORTS ---
     function renderReports() {
       const orders = DB.getOrders();
       const products = DB.getProducts();
 
-      // Category Revenue Aggregation
       const catRevenue = {
         "Outerwear": 0, "Shirts": 0, "Denim": 0,
         "Dresses": 0, "Knitwear": 0, "Trousers": 0
       };
 
-      // Item Sales Count
       const itemSales = {};
 
       orders.forEach(o => {
@@ -1383,31 +1439,35 @@
         itemSales[o.itemName].revenue += Number(o.totalPrice);
       });
 
-      // Render Bar Chart
       const chart = document.getElementById("categoryBarChart");
       chart.innerHTML = "";
-      const maxRev = Math.max(...Object.values(catRevenue), 5000);
+      const maxRev = Math.max(...Object.values(catRevenue), 1);
+      const totalSales = Object.values(catRevenue).reduce((a, b) => a + b, 0);
 
-      Object.entries(catRevenue).forEach(([catName, rev]) => {
-        const heightPct = Math.max(8, Math.round((rev / maxRev) * 100));
-        const col = document.createElement("div");
-        col.className = "chart-column";
-        col.innerHTML = `
-          <div class="bar-fill" style="height: ${heightPct}%;">
-            <div class="bar-tooltip">₹${rev.toLocaleString("en-IN")}</div>
-          </div>
-          <div class="chart-axis-label">${catName}</div>
-        `;
-        chart.appendChild(col);
-      });
+      if (totalSales === 0) {
+        chart.innerHTML = `<div style="width: 100%; text-align: center; color: var(--text-muted); align-self: center; padding: 2rem;">No sales recorded yet. Once orders are placed, category revenue will appear here.</div>`;
+      } else {
+        Object.entries(catRevenue).forEach(([catName, rev]) => {
+          const heightPct = rev > 0 ? Math.max(10, Math.round((rev / maxRev) * 100)) : 4;
+          const col = document.createElement("div");
+          col.className = "chart-column";
+          col.innerHTML = `
+            <div class="bar-fill" style="height: ${heightPct}%;">
+              <div class="bar-tooltip">₹${rev.toLocaleString("en-IN")}</div>
+            </div>
+            <div class="chart-axis-label">${catName}</div>
+          `;
+          chart.appendChild(col);
+        });
+      }
 
-      // Best Sellers Leaderboard
+      // Best Sellers
       const bestSellersBody = document.getElementById("reportsBestSellersBody");
       bestSellersBody.innerHTML = "";
       const sortedItems = Object.values(itemSales).sort((a, b) => b.revenue - a.revenue);
 
       if (sortedItems.length === 0) {
-        bestSellersBody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 1.5rem;">No sales data available.</td></tr>`;
+        bestSellersBody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">No sales data recorded yet. Top-selling apparel will be ranked here.</td></tr>`;
       } else {
         sortedItems.slice(0, 5).forEach((item, index) => {
           const rankClass = index === 0 ? "rank-1" : "";
@@ -1424,11 +1484,22 @@
       }
     }
 
-    // --- 7. SUPPLIERS LOGIC ---
+    // --- 7. SUPPLIERS ---
     function renderSuppliers() {
       const suppliers = DB.getSuppliers();
       const tbody = document.getElementById("suppliersTableBody");
       tbody.innerHTML = "";
+
+      if (suppliers.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+              No textile suppliers registered yet. Use the form above to record supplier details.
+            </td>
+          </tr>
+        `;
+        return;
+      }
 
       suppliers.forEach(s => {
         const tr = document.createElement("tr");
@@ -1436,8 +1507,8 @@
           <td><strong>${s.name}</strong></td>
           <td>${s.contactPerson}</td>
           <td><small>${s.phone}</small></td>
-          <td>${s.city}</td>
-          <td><mark class="badge">${s.category}</mark></td>
+          <td>${s.city || '—'}</td>
+          <td><mark class="badge">${s.category || 'Textiles'}</mark></td>
           <td>
             <button class="btn btn-danger btn-sm" onclick="removeSupplier(${s.id})">Remove</button>
           </td>
@@ -1463,7 +1534,7 @@
       const category = document.getElementById("supCategory").value.trim();
 
       DB.addSupplier({ name, contactPerson, phone, city, category });
-      notify(`Supplier "${name}" registered!`, true);
+      notify(`Supplier "${name}" registered.`, true);
       document.getElementById("supplierForm").reset();
       refreshAll();
     });
@@ -1480,7 +1551,7 @@
       renderSuppliers();
     }
 
-    // Initial Startup
+    // Startup
     document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("currentDateDisplay").textContent = new Date().toLocaleDateString("en-US", {
         month: "short", day: "numeric", year: "numeric"
