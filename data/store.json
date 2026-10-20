@@ -13,20 +13,26 @@
       "colorHex": "#3b5998",
       "originalPrice": 2999,
       "salePrice": 2299,
-      "stock": 10,
+      "stock": 9,
       "minThreshold": 5,
       "supplier": "Direct In-House Stock",
       "description": "ABCD",
       "dateAdded": "2026-10-20"
     }
   ],
-  "customers": [],
-  "sessions": [
+  "customers": [
     {
-      "token": "fee43423f35c288d456c388ace64e0e75668f3aba51f4311101bad5376bd4a2e",
-      "userId": 1792516104255,
-      "createdAt": 1792516117700
-    },
+      "id": 1792516824116,
+      "name": "Gourav",
+      "phone": "9999999999",
+      "email": "abcd@gmail.com",
+      "city": "Delhi",
+      "registeredDate": "2026-10-20",
+      "totalSpent": 2299,
+      "ordersCount": 1
+    }
+  ],
+  "sessions": [
     {
       "token": "625b19bd173c2f044afee3037213993137b2821a1ebe6cb1dcdee092c04b389c",
       "userId": 10001,
@@ -36,9 +42,32 @@
       "token": "7a3bc25f47a6f3b5addfd460f7fe9e62750f08095bcca2654589c584c7724af7",
       "userId": 10002,
       "createdAt": 1792516468251
+    },
+    {
+      "token": "aba361b7dcad5d979a932ec5de27149d7dacaa6b9a064022035dc46e7bf0e752",
+      "userId": 10001,
+      "createdAt": 1792516774804
     }
   ],
-  "orders": [],
+  "orders": [
+    {
+      "id": "ORD-1777",
+      "customerId": 1792516824116,
+      "customerName": "Gourav",
+      "customerPhone": "9999999999",
+      "customerEmail": "abcd@gmail.com",
+      "itemId": "1792516233596",
+      "itemName": "Linen",
+      "size": "S",
+      "colorName": "French Blue",
+      "quantity": 1,
+      "unitPrice": 2299,
+      "totalPrice": 2299,
+      "paymentMode": "UPI",
+      "status": "Delivered",
+      "date": "2026-10-20"
+    }
+  ],
   "suppliers": [],
   "users": [
     {
