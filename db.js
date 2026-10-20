@@ -1,258 +1,374 @@
 // ==============================================================================
-// Clothing Store Management - Supabase Configuration & Data Store
-// Course: CSE326 Internet Programming Project
-// Student: slayrski (First Year B.Tech CSE)
+// StyleCraft Atelier - Management & Data Layer
+// Course: CSE326 Internet Programming
+// Student: slayrski (B.Tech CSE First Year)
 // ==============================================================================
 
-// Supabase Project Credentials
-// If you create a Supabase project, replace the URL and Anon Key below.
-// If left blank or disconnected, the application automatically uses LocalStorage
-// so it always works smoothly without any errors!
-const SUPABASE_URL = "";
-const SUPABASE_ANON_KEY = "";
-
-// Initialize Supabase client if library is loaded and credentials are provided
-let supabaseClient = null;
-if (typeof supabase !== "undefined" && SUPABASE_URL && SUPABASE_ANON_KEY) {
-  try {
-    supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    console.log("Connected to Supabase cloud database.");
-  } catch (err) {
-    console.warn("Could not initialize Supabase, using local storage fallback:", err);
-  }
-}
-
-// ------------------------------------------------------------------------------
-// Sample Seed Data for Clothing Store
-// ------------------------------------------------------------------------------
-const DEFAULT_INVENTORY = [
+// Sample Seed Products with Clothing Colors, Sizes, and Visual Thumbnails
+const INITIAL_PRODUCTS = [
   {
-    id: 1,
-    name: "Classic Denim Jacket",
+    id: 101,
+    name: "Milano Wool Blend Overcoat",
     category: "Outerwear",
-    size: "L",
+    sizes: ["M", "L", "XL"],
+    colorName: "Camel",
+    colorHex: "#c19a6b",
+    originalPrice: 7999,
+    salePrice: 6499,
+    stock: 8,
+    minThreshold: 5,
+    supplier: "Bombay Apparel Ltd.",
+    dateAdded: "2026-09-10",
+    description: "Tailored double-breasted silhouette made from premium Italian wool blend fabric.",
+    thumbnail: "coat"
+  },
+  {
+    id: 102,
+    name: "Classic Oxford Cotton Shirt",
+    category: "Shirts",
+    sizes: ["S", "M", "L", "XL"],
+    colorName: "French Blue",
+    colorHex: "#3b5998",
     originalPrice: 2499,
-    salePrice: 1999,
-    stock: 14,
+    salePrice: 1899,
+    stock: 24,
+    minThreshold: 6,
+    supplier: "Bombay Apparel Ltd.",
+    dateAdded: "2026-09-18",
+    description: "Breathable two-ply Egyptian cotton weave with pearlized buttons and point collar.",
+    thumbnail: "shirt"
+  },
+  {
+    id: 103,
+    name: "Raw Indigo Selvedge Denim",
+    category: "Denim",
+    sizes: ["30", "32", "34"],
+    colorName: "Deep Indigo",
+    colorHex: "#1f2937",
+    originalPrice: 4299,
+    salePrice: 3499,
+    stock: 15,
     minThreshold: 5,
     supplier: "DenimCraft India",
-    dateAdded: "2026-09-15",
-    description: "100% durable cotton denim with metal buttons and classic chest pockets."
+    dateAdded: "2026-09-25",
+    description: "13.5 oz Japanese shuttle-loom selvedge denim with copper hardware.",
+    thumbnail: "jeans"
+  },
+  {
+    id: 104,
+    name: "Silk Charmeuse Evening Dress",
+    category: "Dresses",
+    sizes: ["XS", "S", "M"],
+    colorName: "Burgundy Wine",
+    colorHex: "#722f37",
+    originalPrice: 5999,
+    salePrice: 4799,
+    stock: 3,
+    minThreshold: 5,
+    supplier: "Vogue Fabricators",
+    dateAdded: "2026-10-02",
+    description: "Bias-cut mulberry silk with subtle cowl drape and adjustable crossback straps.",
+    thumbnail: "dress"
+  },
+  {
+    id: 105,
+    name: "Merino Knit Crewneck Sweater",
+    category: "Knitwear",
+    sizes: ["M", "L", "XL"],
+    colorName: "Heather Charcoal",
+    colorHex: "#4a4e51",
+    originalPrice: 3699,
+    salePrice: 2899,
+    stock: 4,
+    minThreshold: 5,
+    supplier: "Knitwear Hub Tirupur",
+    dateAdded: "2026-10-08",
+    description: "Ultra-fine 100% Merino wool knitted sweater with ribbed cuffs and hem.",
+    thumbnail: "sweater"
+  },
+  {
+    id: 106,
+    name: "Pleated Linen Summer Trousers",
+    category: "Trousers",
+    sizes: ["30", "32", "34", "36"],
+    colorName: "Warm Ivory",
+    colorHex: "#e8dec8",
+    originalPrice: 3199,
+    salePrice: 2499,
+    stock: 0,
+    minThreshold: 5,
+    supplier: "Vogue Fabricators",
+    dateAdded: "2026-10-14",
+    description: "Relaxed tailored cut linen trousers crafted for warm weather comfort.",
+    thumbnail: "trousers"
+  }
+];
+
+// Seed Customer Directory with Purchase History
+const INITIAL_CUSTOMERS = [
+  {
+    id: 1,
+    name: "Aarav Mehra",
+    phone: "9876543210",
+    email: "aarav.mehra@example.com",
+    city: "New Delhi",
+    registeredDate: "2026-08-12",
+    totalSpent: 8398,
+    ordersCount: 2
   },
   {
     id: 2,
-    name: "Slim Fit Oxford Shirt",
-    category: "Men",
-    size: "M",
-    originalPrice: 1599,
-    salePrice: 1199,
-    stock: 22,
-    minThreshold: 5,
-    supplier: "Bombay Apparel Ltd.",
-    dateAdded: "2026-09-20",
-    description: "Breathable pure cotton formal/casual shirt with button-down collar."
+    name: "Pooja Singhania",
+    phone: "9823456789",
+    email: "pooja.singh@example.com",
+    city: "Mumbai",
+    registeredDate: "2026-09-01",
+    totalSpent: 4799,
+    ordersCount: 1
   },
   {
     id: 3,
-    name: "Floral Summer Dress",
-    category: "Women",
-    size: "S",
-    originalPrice: 1899,
-    salePrice: 1499,
-    stock: 4,
-    minThreshold: 6,
-    supplier: "Vogue Fabricators",
-    dateAdded: "2026-10-01",
-    description: "Soft rayon fabric with a flattering A-line silhouette and floral prints."
+    name: "Kabir Roy",
+    phone: "9123456780",
+    email: "kabir.roy@example.com",
+    city: "Bengaluru",
+    registeredDate: "2026-09-19",
+    totalSpent: 6499,
+    ordersCount: 1
   },
   {
     id: 4,
-    name: "Oversized Cotton Hoodie",
-    category: "Unisex",
-    size: "XL",
-    originalPrice: 1999,
-    salePrice: 1699,
-    stock: 8,
-    minThreshold: 5,
-    supplier: "Knitwear Hub Tirupur",
-    dateAdded: "2026-10-05",
-    description: "Heavyweight 320 GSM fleece lined hoodie with kangaroo pouch pocket."
-  },
-  {
-    id: 5,
-    name: "Chino Casual Trousers",
-    category: "Men",
-    size: "32",
-    originalPrice: 1799,
-    salePrice: 1399,
-    stock: 3,
-    minThreshold: 5,
-    supplier: "Bombay Apparel Ltd.",
-    dateAdded: "2026-10-10",
-    description: "Stretchable cotton twill chinos suitable for everyday office and casual wear."
-  },
-  {
-    id: 6,
-    name: "Kids Printed Cotton T-Shirt",
-    category: "Kids",
-    size: "M",
-    originalPrice: 699,
-    salePrice: 499,
-    stock: 0,
-    minThreshold: 5,
-    supplier: "Knitwear Hub Tirupur",
-    dateAdded: "2026-10-12",
-    description: "Skin-friendly bio-washed organic cotton t-shirt with animal graphics."
+    name: "Rhea Kapur",
+    phone: "9810098100",
+    email: "rhea.kapur@example.com",
+    city: "Chandigarh",
+    registeredDate: "2026-10-05",
+    totalSpent: 2899,
+    ordersCount: 1
   }
 ];
 
-const DEFAULT_ORDERS = [
+// Seed Orders with Fashion Statuses: Pending, Processing, Delivered
+const INITIAL_ORDERS = [
   {
-    id: "ORD-1001",
-    customerName: "Rahul Sharma",
+    id: "ORD-9421",
+    customerId: 1,
+    customerName: "Aarav Mehra",
     customerPhone: "9876543210",
-    itemId: 2,
-    itemName: "Slim Fit Oxford Shirt",
+    customerEmail: "aarav.mehra@example.com",
+    itemId: 102,
+    itemName: "Classic Oxford Cotton Shirt",
+    size: "L",
+    colorName: "French Blue",
     quantity: 2,
-    totalPrice: 2398,
+    unitPrice: 1899,
+    totalPrice: 3798,
     date: "2026-10-18",
-    status: "Completed",
+    status: "Delivered",
     paymentMode: "UPI"
   },
   {
-    id: "ORD-1002",
-    customerName: "Pooja Verma",
+    id: "ORD-9422",
+    customerId: 2,
+    customerName: "Pooja Singhania",
     customerPhone: "9823456789",
-    itemId: 3,
-    itemName: "Floral Summer Dress",
+    customerEmail: "pooja.singh@example.com",
+    itemId: 104,
+    itemName: "Silk Charmeuse Evening Dress",
+    size: "S",
+    colorName: "Burgundy Wine",
     quantity: 1,
-    totalPrice: 1499,
+    unitPrice: 4799,
+    totalPrice: 4799,
     date: "2026-10-19",
-    status: "Packed",
+    status: "Processing",
     paymentMode: "Card"
   },
   {
-    id: "ORD-1003",
-    customerName: "Aman Preet Singh",
+    id: "ORD-9423",
+    customerId: 3,
+    customerName: "Kabir Roy",
     customerPhone: "9123456780",
-    itemId: 1,
-    itemName: "Classic Denim Jacket",
+    customerEmail: "kabir.roy@example.com",
+    itemId: 101,
+    itemName: "Milano Wool Blend Overcoat",
+    size: "XL",
+    colorName: "Camel",
     quantity: 1,
-    totalPrice: 1999,
+    unitPrice: 6499,
+    totalPrice: 6499,
     date: "2026-10-20",
     status: "Pending",
     paymentMode: "Cash"
+  },
+  {
+    id: "ORD-9424",
+    customerId: 4,
+    customerName: "Rhea Kapur",
+    customerPhone: "9810098100",
+    customerEmail: "rhea.kapur@example.com",
+    itemId: 105,
+    itemName: "Merino Knit Crewneck Sweater",
+    size: "M",
+    colorName: "Heather Charcoal",
+    quantity: 1,
+    unitPrice: 2899,
+    totalPrice: 2899,
+    date: "2026-10-20",
+    status: "Processing",
+    paymentMode: "UPI"
   }
 ];
 
-const DEFAULT_SUPPLIERS = [
+const INITIAL_SUPPLIERS = [
   {
     id: 1,
     name: "Bombay Apparel Ltd.",
-    contactPerson: "Mr. Rajesh Mehta",
+    contactPerson: "Rajesh Mehta",
     phone: "+91 98200 11223",
-    email: "rajesh@bombayapparel.com",
-    city: "Mumbai, Maharashtra",
-    category: "Men's Formal & Shirts"
+    email: "orders@bombayapparel.com",
+    city: "Mumbai",
+    category: "Shirts & Suiting"
   },
   {
     id: 2,
     name: "DenimCraft India",
     contactPerson: "Vikram Khurana",
     phone: "+91 98111 44556",
-    email: "orders@denimcraft.in",
-    city: "Ahmedabad, Gujarat",
-    category: "Jeans, Jackets & Denim"
+    email: "contact@denimcraft.in",
+    city: "Ahmedabad",
+    category: "Selvedge & Raw Denim"
   },
   {
     id: 3,
     name: "Vogue Fabricators",
     contactPerson: "Priya Sundaram",
     phone: "+91 98450 77889",
-    email: "priya@voguefabrics.com",
-    city: "Bengaluru, Karnataka",
-    category: "Women's Ethnic & Western"
+    email: "design@voguefabrics.com",
+    city: "Bengaluru",
+    category: "Silk & Evening Wear"
   },
   {
     id: 4,
     name: "Knitwear Hub Tirupur",
-    contactPerson: "K. Senthil Kumar",
+    contactPerson: "Senthil Kumar",
     phone: "+91 94430 33221",
-    email: "sales@tirupurknit.com",
-    city: "Tirupur, Tamil Nadu",
-    category: "T-Shirts, Hoodies & Kids Wear"
+    email: "yarn@tirupurknit.com",
+    city: "Tirupur",
+    category: "Merino & Cotton Knits"
   }
 ];
 
-// ------------------------------------------------------------------------------
-// Storage Helper Functions
-// ------------------------------------------------------------------------------
+// Unified Storage API
 const DB = {
-  // Inventory
-  getInventory: function () {
-    const data = localStorage.getItem("cloth_store_inventory");
-    if (!data) {
-      localStorage.setItem("cloth_store_inventory", JSON.stringify(DEFAULT_INVENTORY));
-      return DEFAULT_INVENTORY;
+  // --- Products ---
+  getProducts: function () {
+    const raw = localStorage.getItem("sc_products_v2");
+    if (!raw) {
+      localStorage.setItem("sc_products_v2", JSON.stringify(INITIAL_PRODUCTS));
+      return INITIAL_PRODUCTS;
     }
-    try {
-      return JSON.parse(data);
-    } catch (e) {
-      return DEFAULT_INVENTORY;
-    }
+    try { return JSON.parse(raw); } catch (e) { return INITIAL_PRODUCTS; }
   },
 
-  saveInventory: function (items) {
-    localStorage.setItem("cloth_store_inventory", JSON.stringify(items));
+  saveProducts: function (products) {
+    localStorage.setItem("sc_products_v2", JSON.stringify(products));
   },
 
-  addItem: function (item) {
-    const items = this.getInventory();
-    item.id = Date.now();
-    items.unshift(item);
-    this.saveInventory(items);
-    return item;
+  addProduct: function (product) {
+    const list = this.getProducts();
+    product.id = Date.now();
+    list.unshift(product);
+    this.saveProducts(list);
+    return product;
   },
 
-  updateItem: function (updatedItem) {
-    const items = this.getInventory();
-    const index = items.findIndex(i => Number(i.id) === Number(updatedItem.id));
-    if (index !== -1) {
-      items[index] = { ...items[index], ...updatedItem };
-      this.saveInventory(items);
+  updateProduct: function (updated) {
+    const list = this.getProducts();
+    const idx = list.findIndex(p => Number(p.id) === Number(updated.id));
+    if (idx !== -1) {
+      list[idx] = { ...list[idx], ...updated };
+      this.saveProducts(list);
       return true;
     }
     return false;
   },
 
-  deleteItem: function (id) {
-    const items = this.getInventory();
-    const filtered = items.filter(i => Number(i.id) !== Number(id));
-    this.saveInventory(filtered);
+  deleteProduct: function (id) {
+    const list = this.getProducts();
+    const filtered = list.filter(p => Number(p.id) !== Number(id));
+    this.saveProducts(filtered);
     return true;
   },
 
-  getItemById: function (id) {
-    const items = this.getInventory();
-    return items.find(i => Number(i.id) === Number(id));
+  getProductById: function (id) {
+    const list = this.getProducts();
+    return list.find(p => Number(p.id) === Number(id));
   },
 
-  // Orders
+  // Alias for backward compatibility
+  getInventory: function () { return this.getProducts(); },
+  getItemById: function (id) { return this.getProductById(id); },
+  updateItem: function (item) { return this.updateProduct(item); },
+  deleteItem: function (id) { return this.deleteProduct(id); },
+
+  // --- Customers ---
+  getCustomers: function () {
+    const raw = localStorage.getItem("sc_customers_v2");
+    if (!raw) {
+      localStorage.setItem("sc_customers_v2", JSON.stringify(INITIAL_CUSTOMERS));
+      return INITIAL_CUSTOMERS;
+    }
+    try { return JSON.parse(raw); } catch (e) { return INITIAL_CUSTOMERS; }
+  },
+
+  saveCustomers: function (customers) {
+    localStorage.setItem("sc_customers_v2", JSON.stringify(customers));
+  },
+
+  addCustomer: function (cust) {
+    const list = this.getCustomers();
+    cust.id = Date.now();
+    cust.registeredDate = new Date().toISOString().split("T")[0];
+    cust.totalSpent = cust.totalSpent || 0;
+    cust.ordersCount = cust.ordersCount || 0;
+    list.unshift(cust);
+    this.saveCustomers(list);
+    return cust;
+  },
+
+  findOrCreateCustomer: function (name, phone, email, city) {
+    const list = this.getCustomers();
+    let cust = list.find(c => c.phone === phone || (c.email && c.email.toLowerCase() === email.toLowerCase()));
+    if (!cust) {
+      cust = {
+        id: Date.now(),
+        name: name,
+        phone: phone,
+        email: email || "customer@store.in",
+        city: city || "Local",
+        registeredDate: new Date().toISOString().split("T")[0],
+        totalSpent: 0,
+        ordersCount: 0
+      };
+      list.push(cust);
+      this.saveCustomers(list);
+    }
+    return cust;
+  },
+
+  // --- Orders ---
   getOrders: function () {
-    const data = localStorage.getItem("cloth_store_orders");
-    if (!data) {
-      localStorage.setItem("cloth_store_orders", JSON.stringify(DEFAULT_ORDERS));
-      return DEFAULT_ORDERS;
+    const raw = localStorage.getItem("sc_orders_v2");
+    if (!raw) {
+      localStorage.setItem("sc_orders_v2", JSON.stringify(INITIAL_ORDERS));
+      return INITIAL_ORDERS;
     }
-    try {
-      return JSON.parse(data);
-    } catch (e) {
-      return DEFAULT_ORDERS;
-    }
+    try { return JSON.parse(raw); } catch (e) { return INITIAL_ORDERS; }
   },
 
   saveOrders: function (orders) {
-    localStorage.setItem("cloth_store_orders", JSON.stringify(orders));
+    localStorage.setItem("sc_orders_v2", JSON.stringify(orders));
   },
 
   addOrder: function (order) {
@@ -262,12 +378,21 @@ const DB = {
     orders.unshift(order);
     this.saveOrders(orders);
 
-    // Automatically deduct stock from inventory
-    const inventory = this.getInventory();
-    const item = inventory.find(i => Number(i.id) === Number(order.itemId));
-    if (item && item.stock >= order.quantity) {
-      item.stock -= Number(order.quantity);
-      this.saveInventory(inventory);
+    // Update product stock
+    const products = this.getProducts();
+    const product = products.find(p => Number(p.id) === Number(order.itemId));
+    if (product && product.stock >= order.quantity) {
+      product.stock -= Number(order.quantity);
+      this.saveProducts(products);
+    }
+
+    // Update customer stats
+    const customers = this.getCustomers();
+    const cust = customers.find(c => c.phone === order.customerPhone || Number(c.id) === Number(order.customerId));
+    if (cust) {
+      cust.totalSpent = (Number(cust.totalSpent) || 0) + Number(order.totalPrice);
+      cust.ordersCount = (Number(cust.ordersCount) || 0) + 1;
+      this.saveCustomers(customers);
     }
 
     return order;
@@ -284,35 +409,31 @@ const DB = {
     return false;
   },
 
-  // Suppliers
+  // --- Suppliers ---
   getSuppliers: function () {
-    const data = localStorage.getItem("cloth_store_suppliers");
-    if (!data) {
-      localStorage.setItem("cloth_store_suppliers", JSON.stringify(DEFAULT_SUPPLIERS));
-      return DEFAULT_SUPPLIERS;
+    const raw = localStorage.getItem("sc_suppliers_v2");
+    if (!raw) {
+      localStorage.setItem("sc_suppliers_v2", JSON.stringify(INITIAL_SUPPLIERS));
+      return INITIAL_SUPPLIERS;
     }
-    try {
-      return JSON.parse(data);
-    } catch (e) {
-      return DEFAULT_SUPPLIERS;
-    }
+    try { return JSON.parse(raw); } catch (e) { return INITIAL_SUPPLIERS; }
   },
 
   saveSuppliers: function (suppliers) {
-    localStorage.setItem("cloth_store_suppliers", JSON.stringify(suppliers));
+    localStorage.setItem("sc_suppliers_v2", JSON.stringify(suppliers));
   },
 
   addSupplier: function (supplier) {
-    const suppliers = this.getSuppliers();
+    const list = this.getSuppliers();
     supplier.id = Date.now();
-    suppliers.push(supplier);
-    this.saveSuppliers(suppliers);
+    list.push(supplier);
+    this.saveSuppliers(list);
     return supplier;
   },
 
   deleteSupplier: function (id) {
-    const suppliers = this.getSuppliers();
-    const filtered = suppliers.filter(s => Number(s.id) !== Number(id));
+    const list = this.getSuppliers();
+    const filtered = list.filter(s => Number(s.id) !== Number(id));
     this.saveSuppliers(filtered);
     return true;
   }
