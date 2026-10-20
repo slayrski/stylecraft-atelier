@@ -2,7 +2,7 @@
 // StyleCraft Atelier - Backend API Client Layer
 // Course: CSE326 Internet Programming
 // Student: slayrski (B.Tech CSE First Year)
-// Real REST Backend Communication with Auth, Verification & Data Sync
+// Real REST Backend Communication with Auth, Verification & Admin Controls
 // ==============================================================================
 
 const API_BASE = "";
@@ -48,6 +48,10 @@ const DB = {
     setCurrentUser: function (u) {
       if (u) localStorage.setItem("sc_user_profile", JSON.stringify(u));
       else localStorage.removeItem("sc_user_profile");
+    },
+    isAdmin: function () {
+      const u = this.getCurrentUser();
+      return u && u.role === "Administrator";
     },
 
     register: async function (name, email, password, outlet, phone) {
@@ -151,6 +155,18 @@ const DB = {
       }
       return null;
     },
+    updateStock: async function (id, stock) {
+      const res = await request(`/api/products/${id}/stock`, {
+        method: "PUT",
+        body: JSON.stringify({ stock })
+      });
+      if (res.ok) {
+        const product = this.cached.find(p => Number(p.id) === Number(id));
+        if (product) product.stock = Number(stock);
+        return res.data;
+      }
+      return null;
+    },
     delete: async function (id) {
       const res = await request(`/api/products/${id}`, { method: "DELETE" });
       if (res.ok) {
@@ -165,7 +181,7 @@ const DB = {
   },
 
   // ============================================================================
-  // ORDERS BACKEND APIs
+  // ORDERS BACKEND APIs (WITH ADMIN FULL EDIT & DELETE)
   // ============================================================================
   orders: {
     cached: [],
@@ -199,6 +215,29 @@ const DB = {
         return res.data;
       }
       return null;
+    },
+    updateOrder: async function (id, updateData) {
+      const res = await request(`/api/orders/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(updateData)
+      });
+      if (res.ok) {
+        const idx = this.cached.findIndex(o => o.id === id);
+        if (idx !== -1) this.cached[idx] = res.data;
+        return res.data;
+      }
+      return null;
+    },
+    deleteOrder: async function (id) {
+      const res = await request(`/api/orders/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        this.cached = this.cached.filter(o => o.id !== id);
+        return true;
+      }
+      return false;
+    },
+    getById: function (id) {
+      return this.cached.find(o => o.id === id);
     }
   },
 

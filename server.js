@@ -2,7 +2,7 @@
 // StyleCraft Atelier - Full REST Backend Server
 // Course: CSE326 Internet Programming
 // Student: slayrski (B.Tech CSE First Year)
-// Real Persistent Backend with Authentication, Email Verification & Database
+// Real Persistent Backend with Admin IDs, Auth, Email Verification & Database
 // ==============================================================================
 
 const http = require('http');
@@ -20,26 +20,74 @@ if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
-if (!fs.existsSync(DB_FILE)) {
-  const initialData = {
-    users: [],
-    sessions: [],
-    products: [],
-    orders: [],
-    customers: [],
-    suppliers: []
-  };
-  fs.writeFileSync(DB_FILE, JSON.stringify(initialData, null, 2), 'utf8');
+function hashPassword(password) {
+  return crypto.createHash('sha256').update(password).digest('hex');
 }
+
+// Default Administrator Accounts
+const DEFAULT_ADMINS = [
+  {
+    id: 10001,
+    name: "Master Administrator",
+    email: "admin@stylecraft.in",
+    username: "admin",
+    passwordHash: hashPassword("admin123"),
+    role: "Administrator",
+    outlet: "Central Flagship (HQ)",
+    phone: "+91 98000 00001",
+    isVerified: true,
+    verificationCode: null,
+    createdAt: new Date().toISOString()
+  },
+  {
+    id: 10002,
+    name: "Store Director",
+    email: "owner@stylecraft.in",
+    username: "owner",
+    passwordHash: hashPassword("owner123"),
+    role: "Administrator",
+    outlet: "Executive Management",
+    phone: "+91 98000 00002",
+    isVerified: true,
+    verificationCode: null,
+    createdAt: new Date().toISOString()
+  }
+];
 
 // Helper to read and write database to disk
 function readDB() {
   try {
-    const raw = fs.readFileSync(DB_FILE, 'utf8');
-    return JSON.parse(raw);
+    let db;
+    if (fs.existsSync(DB_FILE)) {
+      const raw = fs.readFileSync(DB_FILE, 'utf8');
+      db = JSON.parse(raw);
+    } else {
+      db = { users: [], sessions: [], products: [], orders: [], customers: [], suppliers: [] };
+    }
+
+    // Ensure admins exist in users table
+    if (!Array.isArray(db.users)) db.users = [];
+    DEFAULT_ADMINS.forEach(admin => {
+      const existing = db.users.find(u => u.email === admin.email || u.username === admin.username);
+      if (!existing) {
+        db.users.push(admin);
+      } else {
+        // Ensure role is Administrator and isVerified is true
+        existing.role = "Administrator";
+        existing.isVerified = true;
+      }
+    });
+
+    if (!Array.isArray(db.sessions)) db.sessions = [];
+    if (!Array.isArray(db.products)) db.products = [];
+    if (!Array.isArray(db.orders)) db.orders = [];
+    if (!Array.isArray(db.customers)) db.customers = [];
+    if (!Array.isArray(db.suppliers)) db.suppliers = [];
+
+    return db;
   } catch (err) {
     console.error('Error reading database file:', err);
-    return { users: [], sessions: [], products: [], orders: [], customers: [], suppliers: [] };
+    return { users: [...DEFAULT_ADMINS], sessions: [], products: [], orders: [], customers: [], suppliers: [] };
   }
 }
 
@@ -51,10 +99,6 @@ function writeDB(data) {
     console.error('Error writing database file:', err);
     return false;
   }
-}
-
-function hashPassword(password) {
-  return crypto.createHash('sha256').update(password).digest('hex');
 }
 
 // Authenticate session from Authorization header
@@ -74,7 +118,7 @@ function parseBody(req) {
     let body = '';
     req.on('data', chunk => {
       body += chunk.toString();
-      if (body.length > 1e6) { // 1MB limit
+      if (body.length > 1e6) {
         req.connection.destroy();
         reject(new Error('Payload too large'));
       }
@@ -150,31 +194,30 @@ const server = http.createServer(async (req, res) => {
           return sendJSON(res, 400, { success: false, message: 'An account with this email already exists.' });
         }
 
-        // Generate 6-digit verification code
         const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
         const newUser = {
           id: Date.now(),
           name: name.trim(),
           email: normalizedEmail,
           passwordHash: hashPassword(password),
-          role: 'Boutique Manager',
+          role: 'Store Staff',
           outlet: outlet ? outlet.trim() : 'Flagship Store',
           phone: phone ? phone.trim() : '',
           isVerified: false,
           verificationCode: verificationCode,
-          codeExpiresAt: Date.now() + 15 * 60 * 1000, // 15 mins
+          codeExpiresAt: Date.now() + 15 * 60 * 1000,
           createdAt: new Date().toISOString()
         };
 
         db.users.push(newUser);
         writeDB(db);
 
-        console.log(`[AUTH] Registered user: ${normalizedEmail}. Email Verification Code: ${verificationCode}`);
+        console.log(`[AUTH] Registered user: ${normalizedEmail}. Code: ${verificationCode}`);
         return sendJSON(res, 201, {
           success: true,
-          message: 'Account created! Verification code has been sent to your email.',
+          message: 'Account created! Verification code generated.',
           email: normalizedEmail,
-          verificationCode: verificationCode // surfaced for local development / student testing
+          verificationCode: verificationCode
         });
       }
 
@@ -199,26 +242,23 @@ const server = http.createServer(async (req, res) => {
         }
 
         if (user.verificationCode !== code.trim()) {
-          return sendJSON(res, 400, { success: false, message: 'Invalid verification code. Please check and try again.' });
+          return sendJSON(res, 400, { success: false, message: 'Invalid verification code.' });
         }
 
         if (Date.now() > user.codeExpiresAt) {
-          return sendJSON(res, 400, { success: false, message: 'Verification code has expired. Please request a new one.' });
+          return sendJSON(res, 400, { success: false, message: 'Verification code has expired.' });
         }
 
-        // Mark user as verified
         user.isVerified = true;
         user.verificationCode = null;
 
-        // Create persistent session
         const token = crypto.randomBytes(32).toString('hex');
         db.sessions.push({ token, userId: user.id, createdAt: Date.now() });
         writeDB(db);
 
-        console.log(`[AUTH] Email verified for user: ${normalizedEmail}`);
         return sendJSON(res, 200, {
           success: true,
-          message: 'Email successfully verified! Welcome to StyleCraft Atelier.',
+          message: 'Email verified successfully!',
           token,
           user: {
             id: user.id,
@@ -246,7 +286,6 @@ const server = http.createServer(async (req, res) => {
         user.codeExpiresAt = Date.now() + 15 * 60 * 1000;
         writeDB(db);
 
-        console.log(`[AUTH] Resent code to: ${normalizedEmail}. Code: ${verificationCode}`);
         return sendJSON(res, 200, {
           success: true,
           message: 'New verification code generated.',
@@ -254,20 +293,20 @@ const server = http.createServer(async (req, res) => {
         });
       }
 
-      // --- AUTH: LOGIN ---
+      // --- AUTH: LOGIN (Supports email or username like "admin") ---
       if (pathname === '/api/auth/login' && method === 'POST') {
         const body = await parseBody(req);
         const { email, password } = body;
 
         if (!email || !password) {
-          return sendJSON(res, 400, { success: false, message: 'Email and password are required.' });
+          return sendJSON(res, 400, { success: false, message: 'Login ID and password are required.' });
         }
 
-        const normalizedEmail = email.toLowerCase().trim();
-        const user = db.users.find(u => u.email === normalizedEmail);
+        const loginIdentifier = email.toLowerCase().trim();
+        const user = db.users.find(u => u.email === loginIdentifier || (u.username && u.username.toLowerCase() === loginIdentifier));
 
         if (!user || user.passwordHash !== hashPassword(password)) {
-          return sendJSON(res, 401, { success: false, message: 'Invalid email or password credentials.' });
+          return sendJSON(res, 401, { success: false, message: 'Invalid Admin / User credentials.' });
         }
 
         if (!user.isVerified) {
@@ -275,11 +314,10 @@ const server = http.createServer(async (req, res) => {
             success: false,
             requiresVerification: true,
             email: user.email,
-            message: 'Email address has not been verified yet. Please enter the verification code.'
+            message: 'Email address has not been verified yet.'
           });
         }
 
-        // Create persistent session
         const token = crypto.randomBytes(32).toString('hex');
         db.sessions.push({ token, userId: user.id, createdAt: Date.now() });
         writeDB(db);
@@ -299,12 +337,10 @@ const server = http.createServer(async (req, res) => {
         });
       }
 
-      // --- AUTH: CURRENT USER & PROFILE ---
+      // --- AUTH: ME ---
       if (pathname === '/api/auth/me' && method === 'GET') {
         const user = getSessionUser(req, db);
-        if (!user) {
-          return sendJSON(res, 401, { success: false, message: 'Unauthorized session.' });
-        }
+        if (!user) return sendJSON(res, 401, { success: false, message: 'Unauthorized session.' });
         return sendJSON(res, 200, {
           success: true,
           user: {
@@ -319,7 +355,7 @@ const server = http.createServer(async (req, res) => {
         });
       }
 
-      // --- AUTH: UPDATE PROFILE ---
+      // --- AUTH: PROFILE UPDATE ---
       if (pathname === '/api/auth/profile' && method === 'PUT') {
         const user = getSessionUser(req, db);
         if (!user) return sendJSON(res, 401, { success: false, message: 'Unauthorized.' });
@@ -353,7 +389,7 @@ const server = http.createServer(async (req, res) => {
           db.sessions = db.sessions.filter(s => s.token !== token);
           writeDB(db);
         }
-        return sendJSON(res, 200, { success: true, message: 'Logged out successfully.' });
+        return sendJSON(res, 200, { success: true, message: 'Logged out.' });
       }
 
       // --- PRODUCTS API ---
@@ -381,6 +417,18 @@ const server = http.createServer(async (req, res) => {
         db.products.unshift(newProduct);
         writeDB(db);
         return sendJSON(res, 201, newProduct);
+      }
+
+      // Direct Stock Adjustment endpoint for Admin
+      if (pathname.startsWith('/api/products/') && pathname.endsWith('/stock') && method === 'PUT') {
+        const parts = pathname.split('/');
+        const id = parts[3];
+        const body = await parseBody(req);
+        const product = db.products.find(p => Number(p.id) === Number(id));
+        if (!product) return sendJSON(res, 404, { message: 'Product not found' });
+        product.stock = Math.max(0, parseInt(body.stock, 10) || 0);
+        writeDB(db);
+        return sendJSON(res, 200, product);
       }
 
       if (pathname.startsWith('/api/products/') && method === 'PUT') {
@@ -426,13 +474,11 @@ const server = http.createServer(async (req, res) => {
           date: new Date().toISOString().split('T')[0]
         };
 
-        // Deduct product stock in backend
         const product = db.products.find(p => Number(p.id) === Number(newOrder.itemId));
         if (product && product.stock >= newOrder.quantity) {
           product.stock -= newOrder.quantity;
         }
 
-        // Update customer total in backend
         const customer = db.customers.find(c => Number(c.id) === Number(newOrder.customerId) || c.phone === newOrder.customerPhone);
         if (customer) {
           customer.totalSpent = (Number(customer.totalSpent) || 0) + newOrder.totalPrice;
@@ -444,6 +490,7 @@ const server = http.createServer(async (req, res) => {
         return sendJSON(res, 201, newOrder);
       }
 
+      // Update Order Status
       if (pathname.startsWith('/api/orders/') && pathname.endsWith('/status') && method === 'PUT') {
         const parts = pathname.split('/');
         const id = parts[3];
@@ -453,6 +500,32 @@ const server = http.createServer(async (req, res) => {
         order.status = body.status;
         writeDB(db);
         return sendJSON(res, 200, order);
+      }
+
+      // Admin Full Order Edit
+      if (pathname.startsWith('/api/orders/') && method === 'PUT') {
+        const id = pathname.replace('/api/orders/', '');
+        const body = await parseBody(req);
+        const order = db.orders.find(o => o.id === id);
+        if (!order) return sendJSON(res, 404, { message: 'Order not found' });
+
+        if (body.customerName) order.customerName = body.customerName;
+        if (body.quantity) order.quantity = Number(body.quantity);
+        if (body.totalPrice) order.totalPrice = Number(body.totalPrice);
+        if (body.status) order.status = body.status;
+        if (body.date) order.date = body.date;
+        if (body.paymentMode) order.paymentMode = body.paymentMode;
+
+        writeDB(db);
+        return sendJSON(res, 200, order);
+      }
+
+      // Admin Order Deletion
+      if (pathname.startsWith('/api/orders/') && method === 'DELETE') {
+        const id = pathname.replace('/api/orders/', '');
+        db.orders = db.orders.filter(o => o.id !== id);
+        writeDB(db);
+        return sendJSON(res, 200, { success: true });
       }
 
       // --- CUSTOMERS API ---
@@ -508,7 +581,7 @@ const server = http.createServer(async (req, res) => {
 
     } catch (err) {
       console.error('API Error:', err);
-      return sendJSON(res, 500, { success: false, message: 'Server internal error: ' + err.message });
+      return sendJSON(res, 500, { success: false, message: 'Server error: ' + err.message });
     }
   }
 
@@ -547,6 +620,6 @@ server.listen(PORT, () => {
   console.log(`====================================================`);
   console.log(` StyleCraft Atelier Backend Server Active!`);
   console.log(` URL: http://localhost:${PORT}`);
-  console.log(` Database: file://${DB_FILE}`);
+  console.log(` Administrator Accounts Initialized!`);
   console.log(`====================================================`);
 });

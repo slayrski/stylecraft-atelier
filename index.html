@@ -33,26 +33,31 @@
 
       <!-- FORM 1: LOGIN -->
       <form id="loginForm">
-        <div class="form-group" style="margin-bottom: 1rem;">
-          <label for="loginEmail">Email Address</label>
-          <input type="email" id="loginEmail" placeholder="manager@stylecraft.in" required>
+        <div class="form-group" style="margin-bottom: 0.85rem;">
+          <label for="loginEmail">Admin ID or Email</label>
+          <input type="text" id="loginEmail" placeholder="admin or admin@stylecraft.in" required>
         </div>
-        <div class="form-group" style="margin-bottom: 1.5rem;">
+        <div class="form-group" style="margin-bottom: 1.25rem;">
           <label for="loginPassword">Password</label>
           <input type="password" id="loginPassword" placeholder="••••••••" required>
         </div>
-        <button type="submit" class="btn btn-burgundy" style="width: 100%;">Sign In</button>
+        <button type="submit" class="btn btn-burgundy" style="width: 100%; margin-bottom: 0.75rem;">Sign In</button>
+
+        <!-- Quick Fill Admin Button for Testing -->
+        <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; border: 1px dashed var(--burgundy-border);" onclick="quickFillAdmin()">
+          Fill Admin Credentials (admin / admin123)
+        </button>
       </form>
 
       <!-- FORM 2: REGISTER -->
       <form id="registerForm" style="display: none;">
         <div class="form-group" style="margin-bottom: 0.85rem;">
           <label for="regName">Full Name</label>
-          <input type="text" id="regName" placeholder="e.g. Gaurav Bhardwaj" required>
+          <input type="text" id="regName" placeholder="e.g. Staff Member" required>
         </div>
         <div class="form-group" style="margin-bottom: 0.85rem;">
           <label for="regEmail">Email Address</label>
-          <input type="email" id="regEmail" placeholder="your.name@stylecraft.in" required>
+          <input type="email" id="regEmail" placeholder="staff@stylecraft.in" required>
         </div>
         <div class="form-group" style="margin-bottom: 0.85rem;">
           <label for="regPassword">Create Password</label>
@@ -60,7 +65,7 @@
         </div>
         <div class="form-group" style="margin-bottom: 1.25rem;">
           <label for="regOutlet">Store Branch / Outlet</label>
-          <input type="text" id="regOutlet" placeholder="e.g. Flagship Arcade" required>
+          <input type="text" id="regOutlet" placeholder="e.g. Flagship Store" required>
         </div>
         <button type="submit" class="btn btn-burgundy" style="width: 100%;">Create Account & Verify Email</button>
       </form>
@@ -71,7 +76,6 @@
           A 6-digit verification code has been generated for: <strong id="verifyEmailTarget" style="color: var(--text-dark);"></strong>
         </p>
 
-        <!-- Simulated Email Inbox Notification Pill -->
         <div class="code-hint-pill" id="simulatedCodeHint" style="display: none;">
           Verification Code: <strong id="codeHintValue" style="letter-spacing: 2px; font-size: 1rem;"></strong>
         </div>
@@ -95,6 +99,51 @@
         </button>
       </form>
 
+    </div>
+  </div>
+
+  <!-- ============================================================================
+       ADMIN ORDER EDIT MODAL
+       ============================================================================ -->
+  <div id="orderEditModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="card-header">
+        <h2 id="orderEditModalTitle">Edit Sales Record</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeOrderEditModal()">Close</button>
+      </div>
+      <form id="orderEditForm">
+        <input type="hidden" id="editOrderId">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="editOrderCustName">Customer Name</label>
+            <input type="text" id="editOrderCustName" required>
+          </div>
+          <div class="form-group">
+            <label for="editOrderDate">Sale Date</label>
+            <input type="date" id="editOrderDate" required>
+          </div>
+          <div class="form-group">
+            <label for="editOrderQty">Quantity</label>
+            <input type="number" id="editOrderQty" min="1" required>
+          </div>
+          <div class="form-group">
+            <label for="editOrderTotal">Total Sale Price (₹)</label>
+            <input type="number" id="editOrderTotal" min="1" step="1" required>
+          </div>
+          <div class="form-group full-width">
+            <label for="editOrderStatus">Order Status</label>
+            <select id="editOrderStatus" required>
+              <option value="Pending">Pending</option>
+              <option value="Processing">Processing</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeOrderEditModal()">Cancel</button>
+          <button type="submit" class="btn btn-burgundy">Save Sales Changes</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -206,10 +255,10 @@
       <!-- Sidebar User Profile Footer -->
       <div class="sidebar-footer">
         <div class="user-sidebar-card">
-          <div class="user-avatar-circle" id="sidebarAvatar">M</div>
+          <div class="user-avatar-circle" id="sidebarAvatar">A</div>
           <div class="user-info-text">
-            <div class="user-name-display" id="sidebarUserName">Manager</div>
-            <div class="user-role-display" id="sidebarUserRole">Store Manager</div>
+            <div class="user-name-display" id="sidebarUserName">Administrator</div>
+            <div class="user-role-display" id="sidebarUserRole">Administrator (Full Access)</div>
           </div>
         </div>
         <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
@@ -229,6 +278,9 @@
         </div>
         <div class="top-actions">
           <span class="date-indicator" id="currentDateDisplay">Oct 20, 2026</span>
+          <span id="adminBadge" style="display: none; background-color: var(--burgundy-light); color: var(--burgundy); font-weight: 700; font-size: 0.76rem; padding: 0.35rem 0.75rem; border-radius: 20px; border: 1px solid var(--burgundy-border);">
+            ADMIN PRIVILEGES ACTIVE
+          </span>
           <button class="btn btn-burgundy btn-sm" onclick="openNewProductForm()">
             + New Product
           </button>
@@ -428,7 +480,7 @@
           </div>
         </section>
 
-        <!-- VIEW 3: INVENTORY TRACKER -->
+        <!-- VIEW 3: INVENTORY TRACKER (WITH ADMIN DIRECT STOCK ADJUSTMENT) -->
         <section id="tab-inventory" class="tab-pane">
           <div class="filter-bar">
             <div class="search-input-wrapper">
@@ -478,7 +530,7 @@
                   <th>Available Sizes</th>
                   <th>Available Stock</th>
                   <th>Stock Health</th>
-                  <th>Restock Action</th>
+                  <th>Restock & Stock Control</th>
                 </tr>
               </thead>
               <tbody id="inventoryTrackerBody"></tbody>
@@ -492,7 +544,7 @@
           </div>
         </section>
 
-        <!-- VIEW 4: ORDERS & DISPATCH -->
+        <!-- VIEW 4: ORDERS & DISPATCH (WITH ADMIN FULL SALES EDIT & DELETE) -->
         <section id="tab-orders" class="tab-pane">
           <div class="card">
             <div class="card-header">
@@ -563,8 +615,8 @@
                   <th>Qty</th>
                   <th>Total</th>
                   <th>Payment</th>
-                  <th>Current Status</th>
-                  <th>Update Status</th>
+                  <th>Status</th>
+                  <th>Actions & Controls</th>
                 </tr>
               </thead>
               <tbody id="ordersLogBody"></tbody>
@@ -760,7 +812,7 @@
   <script src="db.js"></script>
   <script>
     // ==============================================================================
-    // Application Logic Connected to Backend
+    // Application Logic Connected to Backend with Admin Powers
     // ==============================================================================
 
     const COLOR_PALETTE = [
@@ -776,6 +828,12 @@
 
     let pendingVerificationEmail = "";
     let editingProductId = null;
+
+    // Quick Fill Admin Helper
+    function quickFillAdmin() {
+      document.getElementById("loginEmail").value = "admin";
+      document.getElementById("loginPassword").value = "admin123";
+    }
 
     // --- Authentication UI Handling ---
     function showAuthAlert(msg, isSuccess = true) {
@@ -816,7 +874,7 @@
         verForm.style.display = "none";
         tabSignIn.classList.remove("active");
         tabReg.classList.add("active");
-        title.textContent = "Create Manager Account";
+        title.textContent = "Create Staff Account";
         sub.textContent = "Register profile with email verification on backend";
       } else if (mode === "verify") {
         tabs.style.display = "none";
@@ -842,14 +900,13 @@
         pendingVerificationEmail = email;
         document.getElementById("verifyEmailTarget").textContent = email;
 
-        // Show the verification hint pill (simulated email inbox delivery)
         if (res.data.verificationCode) {
           document.getElementById("codeHintValue").textContent = res.data.verificationCode;
           document.getElementById("simulatedCodeHint").style.display = "block";
         }
 
         switchAuthMode("verify");
-        showAuthAlert("Account created in backend database! Verification code ready below.", true);
+        showAuthAlert("Account created! Verification code ready below.", true);
       } else {
         showAuthAlert(res.data.message || "Failed to register account.", false);
       }
@@ -895,7 +952,7 @@
       if (res.ok) {
         document.getElementById("authOverlay").style.display = "none";
         updateUserUI(res.data.user);
-        notify(`Signed in as ${res.data.user.name}.`, true);
+        notify(`Signed in as ${res.data.user.name} (${res.data.user.role}).`, true);
         await refreshAll();
       } else if (res.data && res.data.requiresVerification) {
         pendingVerificationEmail = res.data.email;
@@ -909,14 +966,21 @@
 
     function updateUserUI(user) {
       if (!user) return;
-      const initials = (user.name || "Manager").split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
+      const initials = (user.name || "User").split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
       document.getElementById("sidebarAvatar").textContent = initials;
       document.getElementById("sidebarUserName").textContent = user.name;
       document.getElementById("sidebarUserRole").textContent = `${user.role} • ${user.outlet || 'Boutique'}`;
+
+      const adminBadge = document.getElementById("adminBadge");
+      if (user.role === "Administrator") {
+        adminBadge.style.display = "inline-block";
+      } else {
+        adminBadge.style.display = "none";
+      }
     }
 
     async function handleSignOut() {
-      if (confirm("Sign out of current manager session?")) {
+      if (confirm("Sign out of current session?")) {
         await DB.auth.logout();
         document.getElementById("authOverlay").style.display = "flex";
         switchAuthMode("login");
@@ -949,7 +1013,7 @@
       if (res.ok) {
         updateUserUI(res.data.user);
         closeProfileModal();
-        notify("Manager profile successfully updated on backend.", true);
+        notify("Profile updated in backend database.", true);
       } else {
         const al = document.getElementById("profileModalAlert");
         al.className = "alert-box alert-danger";
@@ -1286,13 +1350,14 @@
       await refreshAll();
     });
 
-    // --- 3. INVENTORY TRACKER ---
+    // --- 3. INVENTORY TRACKER (ADMIN CAN DIRECTLY ADJUST STOCK) ---
     async function renderInventoryTracker() {
       const products = await DB.products.getAll();
       const search = document.getElementById("invSearch").value.toLowerCase().trim();
       const cat = document.getElementById("invCatFilter").value;
       const health = document.getElementById("invHealthFilter").value;
       const tbody = document.getElementById("inventoryTrackerBody");
+      const isAdmin = DB.auth.isAdmin();
 
       const filtered = products.filter(p => {
         const matchesSearch = p.name.toLowerCase().includes(search) ||
@@ -1336,6 +1401,12 @@
           healthBadge = `<mark class="badge badge-delivered">Healthy Stock (${p.stock})</mark>`;
         }
 
+        const adminStockControl = isAdmin ? `
+          <button class="btn btn-burgundy btn-sm" onclick="adminSetStockPrompt(${p.id}, '${p.name}', ${p.stock})" title="Admin Direct Edit">
+            Set Stock
+          </button>
+        ` : '';
+
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><strong>${p.name}</strong></td>
@@ -1349,7 +1420,10 @@
           <td><strong>${p.stock}</strong> Units</td>
           <td>${healthBadge}</td>
           <td>
-            <button class="btn btn-secondary btn-sm" onclick="quickRestock(${p.id})">Restock +10</button>
+            <div style="display: flex; gap: 0.35rem; align-items: center;">
+              <button class="btn btn-secondary btn-sm" onclick="quickRestock(${p.id})">+10</button>
+              ${adminStockControl}
+            </div>
           </td>
         `;
         tbody.appendChild(tr);
@@ -1357,6 +1431,20 @@
 
       document.getElementById("invCountDisplay").textContent = filtered.length;
       document.getElementById("invSumDisplay").textContent = unitsSum;
+    }
+
+    async function adminSetStockPrompt(id, name, currentStock) {
+      const input = prompt(`[Admin Stock Override]\nEnter new stock quantity for "${name}":`, currentStock);
+      if (input !== null && input.trim() !== "") {
+        const newStock = parseInt(input, 10);
+        if (!isNaN(newStock) && newStock >= 0) {
+          await DB.products.updateStock(id, newStock);
+          notify(`Admin overridden stock for "${name}" set to ${newStock} units.`, true);
+          await refreshAll();
+        } else {
+          notify("Invalid stock quantity entered.", false);
+        }
+      }
     }
 
     async function quickRestock(id) {
@@ -1373,7 +1461,7 @@
     document.getElementById("invCatFilter").addEventListener("change", renderInventoryTracker);
     document.getElementById("invHealthFilter").addEventListener("change", renderInventoryTracker);
 
-    // --- 4. ORDERS & BILLING ---
+    // --- 4. ORDERS & BILLING (ADMIN CAN EDIT & DELETE SALES RECORDS) ---
     async function populateOrderDropdowns() {
       const custSelect = document.getElementById("orderCustomerSelect");
       const customers = await DB.customers.getAll();
@@ -1460,6 +1548,7 @@
       const orders = await DB.orders.getAll();
       const tbody = document.getElementById("ordersLogBody");
       tbody.innerHTML = "";
+      const isAdmin = DB.auth.isAdmin();
 
       if (orders.length === 0) {
         tbody.innerHTML = `
@@ -1477,6 +1566,15 @@
         if (o.status === "Delivered") bClass = "badge-delivered";
         else if (o.status === "Processing") bClass = "badge-process";
 
+        const adminOrderControls = isAdmin ? `
+          <button class="btn btn-secondary btn-sm" onclick="openOrderEditModal('${o.id}')" title="Admin Edit Sales">
+            Edit
+          </button>
+          <button class="btn btn-danger btn-sm" onclick="adminDeleteOrder('${o.id}')" title="Admin Delete Sale">
+            Delete
+          </button>
+        ` : '';
+
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><code>${o.id}</code></td>
@@ -1491,11 +1589,14 @@
           <td><mark class="badge">${o.paymentMode || 'UPI'}</mark></td>
           <td><mark class="badge ${bClass}">${o.status}</mark></td>
           <td>
-            <select onchange="changeOrderStatus('${o.id}', this.value)" style="padding: 0.25rem; font-size: 0.78rem;">
-              <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
-              <option value="Processing" ${o.status === 'Processing' ? 'selected' : ''}>Processing</option>
-              <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
-            </select>
+            <div style="display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap;">
+              <select onchange="changeOrderStatus('${o.id}', this.value)" style="padding: 0.25rem; font-size: 0.78rem;">
+                <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                <option value="Processing" ${o.status === 'Processing' ? 'selected' : ''}>Processing</option>
+                <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+              </select>
+              ${adminOrderControls}
+            </div>
           </td>
         `;
         tbody.appendChild(tr);
@@ -1506,6 +1607,48 @@
       await DB.orders.updateStatus(orderId, status);
       notify(`Order ${orderId} updated to ${status} in backend.`, true);
       await refreshAll();
+    }
+
+    // Admin Order Editing
+    function openOrderEditModal(orderId) {
+      const order = DB.orders.getById(orderId);
+      if (!order) return;
+      document.getElementById("editOrderId").value = order.id;
+      document.getElementById("editOrderCustName").value = order.customerName;
+      document.getElementById("editOrderDate").value = order.date;
+      document.getElementById("editOrderQty").value = order.quantity;
+      document.getElementById("editOrderTotal").value = order.totalPrice;
+      document.getElementById("editOrderStatus").value = order.status;
+      document.getElementById("orderEditModal").style.display = "flex";
+    }
+
+    function closeOrderEditModal() {
+      document.getElementById("orderEditModal").style.display = "none";
+    }
+
+    document.getElementById("orderEditForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const orderId = document.getElementById("editOrderId").value;
+      const customerName = document.getElementById("editOrderCustName").value.trim();
+      const date = document.getElementById("editOrderDate").value;
+      const quantity = parseInt(document.getElementById("editOrderQty").value, 10);
+      const totalPrice = parseFloat(document.getElementById("editOrderTotal").value);
+      const status = document.getElementById("editOrderStatus").value;
+
+      const res = await DB.orders.updateOrder(orderId, { customerName, date, quantity, totalPrice, status });
+      if (res) {
+        notify(`[Admin] Sales record ${orderId} updated successfully.`, true);
+        closeOrderEditModal();
+        await refreshAll();
+      }
+    });
+
+    async function adminDeleteOrder(orderId) {
+      if (confirm(`[Admin] Permanently delete order ${orderId} from backend?`)) {
+        await DB.orders.deleteOrder(orderId);
+        notify(`[Admin] Order ${orderId} deleted from database.`, true);
+        await refreshAll();
+      }
     }
 
     document.getElementById("billingForm").addEventListener("submit", async function (e) {
@@ -1800,7 +1943,6 @@
       });
       initColorPicker();
 
-      // Check Authentication state with backend
       const token = DB.auth.getToken();
       if (token) {
         const profileRes = await DB.auth.getProfile();
@@ -1812,7 +1954,6 @@
         }
       }
 
-      // If not authenticated, display login modal
       document.getElementById("authOverlay").style.display = "flex";
       switchAuthMode("login");
     });

@@ -1,20 +1,110 @@
 {
-    "products":  [
-
-                 ],
-    "customers":  [
-
-                  ],
-    "sessions":  [
-
-                 ],
-    "orders":  [
-
-               ],
-    "suppliers":  [
-
-                  ],
-    "users":  [
-
-              ]
+  "products": [
+    {
+      "id": 1792516233596,
+      "name": "Linen",
+      "category": "Outerwear",
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "colorName": "French Blue",
+      "colorHex": "#3b5998",
+      "originalPrice": 2999,
+      "salePrice": 2299,
+      "stock": 10,
+      "minThreshold": 5,
+      "supplier": "Direct In-House Stock",
+      "description": "ABCD",
+      "dateAdded": "2026-10-20"
+    }
+  ],
+  "customers": [],
+  "sessions": [
+    {
+      "token": "fee43423f35c288d456c388ace64e0e75668f3aba51f4311101bad5376bd4a2e",
+      "userId": 1792516104255,
+      "createdAt": 1792516117700
+    },
+    {
+      "token": "625b19bd173c2f044afee3037213993137b2821a1ebe6cb1dcdee092c04b389c",
+      "userId": 10001,
+      "createdAt": 1792516468115
+    },
+    {
+      "token": "7a3bc25f47a6f3b5addfd460f7fe9e62750f08095bcca2654589c584c7724af7",
+      "userId": 10002,
+      "createdAt": 1792516468251
+    }
+  ],
+  "orders": [],
+  "suppliers": [],
+  "users": [
+    {
+      "id": 1792503311614,
+      "name": "moadmc",
+      "email": "goravbhardwaj2@gmail.com",
+      "passwordHash": "85e451106fb409544d0edca70f030bbe905ed7b7d1de93ca20e5390a0a7f3fd5",
+      "role": "Boutique Manager",
+      "outlet": "ok arcade",
+      "phone": "",
+      "isVerified": true,
+      "verificationCode": null,
+      "codeExpiresAt": 1792504211614,
+      "createdAt": "2026-10-20T13:35:11.614Z"
+    },
+    {
+      "id": 1792503466031,
+      "name": "asjustosh ok",
+      "email": "goruwitadick@gmail.com",
+      "passwordHash": "e80dd28e1986f32362958d3cf6a6ec43c8559c9f96e6116a8c1cbdb8592fc6d7",
+      "role": "Boutique Manager",
+      "outlet": "ok arcade",
+      "phone": "",
+      "isVerified": true,
+      "verificationCode": null,
+      "codeExpiresAt": 1792504366031,
+      "createdAt": "2026-10-20T13:37:46.031Z"
+    },
+    {
+      "id": 1792516104255,
+      "name": "Ayushmam",
+      "email": "ayushmandwivedi095@gmail.com",
+      "passwordHash": "15e2b0d3c33891ebb0f1ef609ec419420c20e320ce94c65fbc8c3312448eb225",
+      "role": "Boutique Manager",
+      "outlet": "abcd",
+      "phone": "",
+      "isVerified": true,
+      "verificationCode": null,
+      "codeExpiresAt": 1792517004256,
+      "createdAt": "2026-10-20T17:08:24.256Z"
+    },
+    {
+      "id": 10001,
+      "name": "Master Administrator",
+      "email": "admin@stylecraft.in",
+      "username": "admin",
+      "passwordHash": "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9",
+      "role": "Administrator",
+      "outlet": "Central Flagship (HQ)",
+      "phone": "+91 98000 00001",
+      "isVerified": true,
+      "verificationCode": null,
+      "createdAt": "2026-10-20T17:14:14.456Z"
+    },
+    {
+      "id": 10002,
+      "name": "Store Director",
+      "email": "owner@stylecraft.in",
+      "username": "owner",
+      "passwordHash": "43a0d17178a9d26c9e0fe9a74b0b45e38d32f27aed887a008a54bf6e033bf7b9",
+      "role": "Administrator",
+      "outlet": "Executive Management",
+      "phone": "+91 98000 00002",
+      "isVerified": true,
+      "verificationCode": null,
+      "createdAt": "2026-10-20T17:14:14.457Z"
+    }
+  ]
 }
