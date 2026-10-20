@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard - Clothing Store Management</title>
+  <title>StyleCraft Garments - Clothing Store Management</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <!-- ==============================================================================
-       Header Area (Semantic <header> Tag from CSE326 Unit 2 Slide 46)
+       Semantic Header (CSE326 Unit 2 Slide 46)
        ============================================================================== -->
   <header>
     <div class="header-container">
       <div class="logo-area">
         <h1>👔 StyleCraft Garments</h1>
-        <p>Clothing Store Inventory & Management System</p>
+        <p>Unified Clothing Store Inventory & Retail Management Solution</p>
       </div>
       <div class="store-badge">
         <span>📍 Branch: Main Outlet | Academic Year 2026</span>
@@ -24,123 +24,650 @@
   </header>
 
   <!-- ==============================================================================
-       Navigation Bar (<nav> Tag from CSE326 Unit 2 Slide 28 & 47)
+       Semantic Navigation Bar with Single-Page Tabs (CSE326 Unit 2 Slide 28 & 47)
        ============================================================================== -->
   <nav>
     <div class="nav-container">
       <ul>
-        <li><a href="index.html" class="active">📊 Dashboard</a></li>
-        <li><a href="inventory.html">👕 Clothing Inventory</a></li>
-        <li><a href="add-item.html">➕ Add New Item</a></li>
-        <li><a href="orders.html">🧾 Orders & Billing</a></li>
-        <li><a href="suppliers.html">🚚 Suppliers</a></li>
+        <li>
+          <button class="nav-link active" data-tab="dashboardSection">📊 Dashboard</button>
+        </li>
+        <li>
+          <button class="nav-link" data-tab="inventorySection">👕 Clothing Inventory</button>
+        </li>
+        <li>
+          <button class="nav-link" data-tab="addItemSection" id="navAddItemBtn">➕ Add New Item</button>
+        </li>
+        <li>
+          <button class="nav-link" data-tab="ordersSection">🧾 Orders & Billing</button>
+        </li>
+        <li>
+          <button class="nav-link" data-tab="suppliersSection">🚚 Suppliers</button>
+        </li>
       </ul>
     </div>
   </nav>
 
   <!-- ==============================================================================
-       Main Page Content (<main> Tag from CSE326 Unit 2 Slide 48)
+       Main Content Area (CSE326 Unit 2 Slide 48)
        ============================================================================== -->
   <main>
 
-    <!-- Page Title & Overview -->
-    <div class="page-title">
-      <div>
-        <h2>Store Dashboard & Analytics</h2>
-        <p>Real-time overview of clothing inventory, orders, and stock levels</p>
+    <!-- Global Notification Banner -->
+    <div id="globalAlert" class="alert-box"></div>
+
+    <!-- ============================================================================
+         TAB 1: STORE DASHBOARD & SUMMARY VIEW
+         ============================================================================ -->
+    <section id="dashboardSection" class="tab-content active">
+      <div class="page-title">
+        <div>
+          <h2>Store Dashboard & Analytics</h2>
+          <p>Real-time overview of clothing inventory, orders, and stock levels</p>
+        </div>
+        <div>
+          <button class="btn btn-primary" onclick="switchToTab('addItemSection')">
+            + Add New Clothing Item
+          </button>
+        </div>
       </div>
-      <div>
-        <a href="add-item.html" class="btn btn-primary">+ Add New Clothing Item</a>
-      </div>
-    </div>
 
-    <!-- Quick Stats Grid -->
-    <section class="stats-grid">
-      <!-- Total Clothing Products -->
-      <article class="stat-card">
-        <h3>Total Products</h3>
-        <div class="stat-value" id="totalProducts">0</div>
-        <p class="stat-sub">Active clothing categories tracked</p>
-      </article>
+      <!-- Quick Metrics Grid -->
+      <section class="stats-grid">
+        <article class="stat-card">
+          <h3>Total Products</h3>
+          <div class="stat-value" id="dashTotalProducts">0</div>
+          <p class="stat-sub">Active clothing categories tracked</p>
+        </article>
 
-      <!-- Total Units in Stock -->
-      <article class="stat-card">
-        <h3>Total Units In Stock</h3>
-        <div class="stat-value" id="totalUnits">0</div>
-        <p class="stat-sub">Garments physically present in store</p>
-      </article>
+        <article class="stat-card">
+          <h3>Total Units In Stock</h3>
+          <div class="stat-value" id="dashTotalUnits">0</div>
+          <p class="stat-sub">Garments physically present in store</p>
+        </article>
 
-      <!-- Low Stock Warnings -->
-      <article class="stat-card">
-        <h3>Low Stock Alerts</h3>
-        <div class="stat-value" id="lowStockCount" style="color: var(--danger);">0</div>
-        <p class="stat-sub">Items below re-order threshold (&le; 5 units)</p>
-      </article>
+        <article class="stat-card">
+          <h3>Low Stock Warnings</h3>
+          <div class="stat-value" id="dashLowStockCount" style="color: var(--danger);">0</div>
+          <p class="stat-sub">Items at or below re-order threshold</p>
+        </article>
 
-      <!-- Total Store Valuation -->
-      <article class="stat-card">
-        <h3>Total Inventory Value</h3>
-        <div class="stat-value" id="totalValuation">₹0</div>
-        <p class="stat-sub">Calculated at current discounted selling price</p>
-      </article>
+        <article class="stat-card">
+          <h3>Total Inventory Value</h3>
+          <div class="stat-value" id="dashTotalValuation">₹0</div>
+          <p class="stat-sub">Calculated at current discounted selling price</p>
+        </article>
+      </section>
+
+      <!-- Warehouse Storage Capacity Progress (<progress> from Unit 2 Slide 78) -->
+      <section class="stat-card" style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <h3 style="margin-bottom: 0;">Warehouse Storage Capacity</h3>
+          <span id="dashCapacityLabel" style="font-weight: 600; font-size: 0.9rem;">0% Utilized</span>
+        </div>
+        <progress id="dashCapacityBar" value="0" max="100"></progress>
+        <small style="color: var(--text-muted); display: block; margin-top: 0.4rem;">
+          Optimal boutique limit: <strong>100 units</strong>. Restock when levels dip below 30%.
+        </small>
+      </section>
+
+      <!-- Side-by-Side Tables -->
+      <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <!-- Low Stock Alerts Table -->
+        <div class="table-container">
+          <table>
+            <caption>⚠️ Attention Needed: Low Stock Items</caption>
+            <thead>
+              <tr>
+                <th>Clothing Item</th>
+                <th>Category</th>
+                <th>Stock</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="dashLowStockTableBody">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Recent Customer Orders Table -->
+        <div class="table-container">
+          <table>
+            <caption>🛍️ Recent Customer Orders</caption>
+            <thead>
+              <tr>
+                <th>Order Ref</th>
+                <th>Customer</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="dashRecentOrdersTableBody">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
     </section>
 
-    <!-- Store Capacity Progress Section (<progress> from Unit 2 Slide 78) -->
-    <section class="stat-card" style="margin-bottom: 2rem;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-        <h3 style="margin-bottom: 0;">Warehouse Storage Capacity</h3>
-        <span id="capacityLabel" style="font-weight: 600; font-size: 0.9rem;">0% Utilized</span>
+    <!-- ============================================================================
+         TAB 2: CLOTHING INVENTORY (SEARCH, FILTER & TABLE)
+         ============================================================================ -->
+    <section id="inventorySection" class="tab-content">
+      <div class="page-title">
+        <div>
+          <h2>Clothing Stock & Catalog</h2>
+          <p>Search, filter, restock, or edit all apparel in the boutique</p>
+        </div>
+        <div>
+          <button class="btn btn-primary" onclick="switchToTab('addItemSection')">
+            + Add New Apparel
+          </button>
+        </div>
       </div>
-      <progress id="capacityBar" value="0" max="100"></progress>
-      <small style="color: var(--text-muted); display: block; margin-top: 0.4rem;">
-        Optimal store limit: <strong>100 units</strong>. Restock when levels dip below 30%.
-      </small>
-    </section>
 
-    <!-- Side-by-side Tables: Low Stock Warnings & Recent Orders -->
-    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem;">
-      
-      <!-- Low Stock Items Table -->
-      <div class="table-container">
+      <!-- Search & Filtering Bar -->
+      <section class="filter-bar">
+        <div class="search-input-wrapper">
+          <label for="invSearchInput" style="font-size: 0.82rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">
+            Search Garment:
+          </label>
+          <input 
+            type="text" 
+            id="invSearchInput" 
+            placeholder="Search by name, fabric, or category..."
+            autocomplete="off">
+        </div>
+
+        <div class="filter-controls">
+          <div>
+            <label for="invCategoryFilter" style="font-size: 0.82rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">
+              Category:
+            </label>
+            <select id="invCategoryFilter">
+              <option value="All">All Categories</option>
+              <option value="Men">Men's Apparel</option>
+              <option value="Women">Women's Apparel</option>
+              <option value="Kids">Kids Wear</option>
+              <option value="Unisex">Unisex Apparel</option>
+              <option value="Outerwear">Outerwear & Jackets</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="invStatusFilter" style="font-size: 0.82rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">
+              Stock Status:
+            </label>
+            <select id="invStatusFilter">
+              <option value="All">All Stock Levels</option>
+              <option value="in-stock">In Stock (&gt; 5)</option>
+              <option value="low-stock">Low Stock (1 - 5)</option>
+              <option value="out-of-stock">Out of Stock (0)</option>
+            </select>
+          </div>
+
+          <div style="align-self: flex-end;">
+            <button id="invResetBtn" class="btn btn-secondary" style="height: 42px;">
+              Reset Filters
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Semantic Inventory Table (CSE326 Unit 2 Slides 99 - 110) -->
+      <section class="table-container">
         <table>
-          <caption>⚠️ Attention Needed: Low Stock Items</caption>
+          <caption>📋 Current Clothing Inventory Records</caption>
           <thead>
             <tr>
-              <th>Clothing Item</th>
+              <th>SKU / ID</th>
+              <th>Garment Name & Details</th>
               <th>Category</th>
+              <th>Size</th>
+              <th>Price (<del>MRP</del> / <ins>Sale</ins>)</th>
               <th>Stock</th>
+              <th>Status</th>
+              <th>Supplier</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryTableBody">
+            <!-- Rendered by JS -->
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="5">
+                <strong>Total Filtered Items:</strong> <span id="filteredCount">0</span>
+              </td>
+              <td colspan="4">
+                <strong>Total Units in View:</strong> <span id="filteredStockSum">0</span> Units
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </section>
+    </section>
+
+    <!-- ============================================================================
+         TAB 3: ADD / EDIT CLOTHING ITEM FORM
+         ============================================================================ -->
+    <section id="addItemSection" class="tab-content">
+      <div class="page-title">
+        <div>
+          <h2 id="formTitle">Add New Clothing Record</h2>
+          <p>Enter garment specifications, pricing, stock levels, and vendor details</p>
+        </div>
+        <div>
+          <button class="btn btn-secondary" onclick="switchToTab('inventorySection')">
+            &larr; View Inventory
+          </button>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <form id="clothingForm">
+          <!-- Fieldset 1: Basic Apparel Identification -->
+          <fieldset>
+            <legend>👗 Basic Garment Details</legend>
+            
+            <div class="form-grid">
+              <div class="form-group full-width">
+                <label for="itemName">Garment / Item Name <span class="required">*</span></label>
+                <input 
+                  type="text" 
+                  id="itemName" 
+                  name="itemName" 
+                  placeholder="e.g. Classic Denim Jacket, Oxford Shirt" 
+                  required 
+                  minlength="3" 
+                  maxlength="100">
+              </div>
+
+              <div class="form-group">
+                <label for="category">Apparel Category <span class="required">*</span></label>
+                <select id="category" name="category" required>
+                  <option value="" disabled selected>Select Category</option>
+                  <option value="Men">Men's Apparel</option>
+                  <option value="Women">Women's Apparel</option>
+                  <option value="Kids">Kids Wear</option>
+                  <option value="Unisex">Unisex Apparel</option>
+                  <option value="Outerwear">Outerwear & Jackets</option>
+                </select>
+              </div>
+
+              <!-- Size Radio Buttons (Slide 72) -->
+              <div class="form-group">
+                <label>Garment Size <span class="required">*</span></label>
+                <div class="radio-group">
+                  <label class="radio-option">
+                    <input type="radio" name="size" value="S" required> S
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="size" value="M" checked> M
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="size" value="L"> L
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="size" value="XL"> XL
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="size" value="XXL"> XXL
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="dateAdded">Date Added to Stock <span class="required">*</span></label>
+                <input type="date" id="dateAdded" name="dateAdded" required>
+              </div>
+
+              <div class="form-group full-width">
+                <label for="description">Fabric & Product Description</label>
+                <textarea 
+                  id="description" 
+                  name="description" 
+                  placeholder="Specify fabric composition (e.g. 100% Cotton, Rayon blend), wash instructions..."></textarea>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Fieldset 2: Pricing & Stock Control -->
+          <fieldset>
+            <legend>💰 Pricing & Inventory Control</legend>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="originalPrice">Original MRP Price (₹) <span class="required">*</span></label>
+                <input 
+                  type="number" 
+                  id="originalPrice" 
+                  name="originalPrice" 
+                  placeholder="e.g. 1999" 
+                  min="1" 
+                  step="1" 
+                  required>
+                <small style="color: var(--text-muted);">Displays as crossed-out <del>MRP</del></small>
+              </div>
+
+              <div class="form-group">
+                <label for="salePrice">Discounted Sale Price (₹) <span class="required">*</span></label>
+                <input 
+                  type="number" 
+                  id="salePrice" 
+                  name="salePrice" 
+                  placeholder="e.g. 1499" 
+                  min="1" 
+                  step="1" 
+                  required>
+                <small style="color: var(--text-muted);">Customer billing price</small>
+              </div>
+
+              <div class="form-group">
+                <label for="stock">Initial Stock Quantity <span class="required">*</span></label>
+                <input 
+                  type="number" 
+                  id="stock" 
+                  name="stock" 
+                  placeholder="Units currently available" 
+                  min="0" 
+                  value="10" 
+                  required>
+              </div>
+
+              <div class="form-group">
+                <label for="minThreshold">Low Stock Alert Threshold</label>
+                <input 
+                  type="number" 
+                  id="minThreshold" 
+                  name="minThreshold" 
+                  placeholder="Default is 5 units" 
+                  min="1" 
+                  value="5" 
+                  required>
+                <small style="color: var(--text-muted);">Triggers warning when stock falls below this</small>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Fieldset 3: Supplier Selection -->
+          <fieldset>
+            <legend>🏭 Authorized Supplier</legend>
+
+            <div class="form-grid">
+              <div class="form-group full-width">
+                <label for="supplierSelect">Select Garment Manufacturer</label>
+                <select id="supplierSelect" name="supplier">
+                  <option value="Self / Local Stock">Local In-House Stock</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Actions -->
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" id="cancelEditBtn" style="display: none;" onclick="cancelEditing()">
+              Cancel Editing
+            </button>
+            <button type="reset" class="btn btn-secondary" id="formResetBtn">Clear Form</button>
+            <button type="submit" class="btn btn-primary" id="formSubmitBtn">
+              💾 Save Clothing Item
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============================================================================
+         TAB 4: ORDERS & BILLING
+         ============================================================================ -->
+    <section id="ordersSection" class="tab-content">
+      <div class="page-title">
+        <div>
+          <h2>Customer Billing & Orders</h2>
+          <p>Generate customer invoices, track dispatch statuses, and monitor sales</p>
+        </div>
+      </div>
+
+      <!-- New Order Generation Card -->
+      <div class="form-card">
+        <form id="orderForm">
+          <fieldset>
+            <legend>🛍️ New Sales Bill Generation</legend>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="custName">Customer Name <span class="required">*</span></label>
+                <input 
+                  type="text" 
+                  id="custName" 
+                  name="custName" 
+                  placeholder="e.g. Ananya Sharma" 
+                  required>
+              </div>
+
+              <div class="form-group">
+                <label for="custPhone">Contact / Mobile Number <span class="required">*</span></label>
+                <input 
+                  type="tel" 
+                  id="custPhone" 
+                  name="custPhone" 
+                  placeholder="10-digit mobile number" 
+                  pattern="[0-9]{10}" 
+                  title="Please enter a valid 10 digit mobile number"
+                  required>
+              </div>
+
+              <div class="form-group">
+                <label for="orderItemSelect">Select Clothing Garment <span class="required">*</span></label>
+                <select id="orderItemSelect" name="orderItemSelect" required>
+                  <option value="" disabled selected>-- Choose available garment --</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="orderQuantity">Quantity <span class="required">*</span></label>
+                <input 
+                  type="number" 
+                  id="orderQuantity" 
+                  name="orderQuantity" 
+                  value="1" 
+                  min="1" 
+                  required>
+                <small id="availableStockNotice" style="color: var(--text-muted);">
+                  Select an item to view available stock
+                </small>
+              </div>
+
+              <div class="form-group">
+                <label for="paymentMode">Payment Method <span class="required">*</span></label>
+                <select id="paymentMode" name="paymentMode" required>
+                  <option value="UPI">UPI / QR Scan (GooglePay, PhonePe, Paytm)</option>
+                  <option value="Cash">Cash at Counter</option>
+                  <option value="Card">Debit / Credit Card</option>
+                </select>
+              </div>
+
+              <!-- Live Bill Display -->
+              <div class="form-group" style="background-color: #f8fafc; padding: 0.85rem; border-radius: 6px; border: 1px dashed var(--border-color);">
+                <label>Estimated Total Bill</label>
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);" id="totalBillDisplay">
+                  ₹0
+                </div>
+                <small style="color: var(--text-muted);">Includes all applicable store discounts</small>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="reset" class="btn btn-secondary">Clear</button>
+              <button type="submit" class="btn btn-success">
+                ✅ Confirm Sale & Deduct Stock
+              </button>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+
+      <!-- Orders Fulfillment Log Table -->
+      <section class="table-container">
+        <table>
+          <caption>📜 Customer Orders & Fulfillment Log</caption>
+          <thead>
+            <tr>
+              <th>Order Ref</th>
+              <th>Date</th>
+              <th>Customer Name</th>
+              <th>Contact</th>
+              <th>Garment Purchased</th>
+              <th>Qty</th>
+              <th>Total Bill</th>
+              <th>Payment</th>
+              <th>Status</th>
+              <th>Change Status</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody">
+            <!-- Rendered by JS -->
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="6">
+                <strong>Total Orders Recorded:</strong> <span id="ordersCount">0</span>
+              </td>
+              <td colspan="4">
+                <strong>Total Sales Revenue:</strong> <span id="totalRevenue">₹0</span>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </section>
+    </section>
+
+    <!-- ============================================================================
+         TAB 5: SUPPLIERS & VENDORS
+         ============================================================================ -->
+    <section id="suppliersSection" class="tab-content">
+      <div class="page-title">
+        <div>
+          <h2>Apparel Suppliers & Vendors</h2>
+          <p>Manage textile distributors, factory contacts, and procurement contracts</p>
+        </div>
+      </div>
+
+      <!-- Add Supplier Form -->
+      <div class="form-card">
+        <form id="supplierForm">
+          <fieldset>
+            <legend>➕ Register New Garment Supplier</legend>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="supplierName">Supplier / Mill Name <span class="required">*</span></label>
+                <input 
+                  type="text" 
+                  id="supplierName" 
+                  name="supplierName" 
+                  placeholder="e.g. Surat Textiles Mills Ltd." 
+                  required>
+              </div>
+
+              <div class="form-group">
+                <label for="contactPerson">Key Contact Person <span class="required">*</span></label>
+                <input 
+                  type="text" 
+                  id="contactPerson" 
+                  name="contactPerson" 
+                  placeholder="e.g. Mr. Anil Kapoor" 
+                  required>
+              </div>
+
+              <div class="form-group">
+                <label for="supPhone">Phone / WhatsApp Number <span class="required">*</span></label>
+                <input 
+                  type="tel" 
+                  id="supPhone" 
+                  name="supPhone" 
+                  placeholder="+91 98XXX XXXXX" 
+                  required>
+              </div>
+
+              <div class="form-group">
+                <label for="supEmail">Official Business Email <span class="required">*</span></label>
+                <input 
+                  type="email" 
+                  id="supEmail" 
+                  name="supEmail" 
+                  placeholder="sales@millname.com" 
+                  required>
+              </div>
+
+              <div class="form-group">
+                <label for="supCity">Manufacturing Hub / City <span class="required">*</span></label>
+                <input 
+                  type="text" 
+                  id="supCity" 
+                  name="supCity" 
+                  placeholder="e.g. Surat, Gujarat" 
+                  required>
+              </div>
+
+              <div class="form-group">
+                <label for="categorySupplied">Specialized Apparel Category <span class="required">*</span></label>
+                <select id="categorySupplied" name="categorySupplied" required>
+                  <option value="" disabled selected>-- Select primary category --</option>
+                  <option value="Men's Formal & Shirts">Men's Formal & Casual Shirts</option>
+                  <option value="Jeans, Jackets & Denim">Jeans, Jackets & Heavy Denim</option>
+                  <option value="Women's Ethnic & Western">Women's Ethnic & Western Wear</option>
+                  <option value="T-Shirts, Hoodies & Kids Wear">Knitted T-Shirts & Kids Wear</option>
+                  <option value="Winter Wear & Blazers">Winter Wear, Coats & Blazers</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="reset" class="btn btn-secondary">Clear</button>
+              <button type="submit" class="btn btn-primary">
+                🏭 Save Supplier
+              </button>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+
+      <!-- Suppliers Table -->
+      <section class="table-container">
+        <table>
+          <caption>🏢 Approved Textile & Apparel Suppliers</caption>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Company Name</th>
+              <th>Contact Person</th>
+              <th>Phone</th>
+              <th>Email</th>
+              <th>Location</th>
+              <th>Category Supplied</th>
               <th>Action</th>
             </tr>
           </thead>
-          <tbody id="lowStockTableBody">
-            <!-- Dynamically populated by JS -->
+          <tbody id="suppliersTableBody">
+            <!-- Rendered by JS -->
           </tbody>
-        </table>
-      </div>
-
-      <!-- Recent Customer Orders Table -->
-      <div class="table-container">
-        <table>
-          <caption>🛍️ Recent Customer Orders</caption>
-          <thead>
+          <tfoot>
             <tr>
-              <th>Order ID</th>
-              <th>Customer</th>
-              <th>Amount</th>
-              <th>Status</th>
+              <td colspan="8">
+                <strong>Total Active Suppliers:</strong> <span id="totalSuppliers">0</span> Verified Vendors
+              </td>
             </tr>
-          </thead>
-          <tbody id="recentOrdersTableBody">
-            <!-- Dynamically populated by JS -->
-          </tbody>
+          </tfoot>
         </table>
-      </div>
-
+      </section>
     </section>
 
-    <!-- Aside Box: Semantic Tag Demonstration & Store Instructions -->
+    <!-- Semantic Aside Note (CSE326 Unit 2 Slide 51) -->
     <aside class="info-card">
-      <strong>📌 Store Manager Note:</strong>
+      <strong>📌 Store Manager & Academic Note:</strong>
       All garment pricing follows our seasonal promotional discount. Original retail price is indicated using
       <del>del tags</del> and the current discounted sale price using <ins>ins tags</ins>.
       All items have an assigned <abbr title="Stock Keeping Unit">SKU</abbr> tracking identifier.
@@ -149,13 +676,13 @@
   </main>
 
   <!-- ==============================================================================
-       Semantic Footer (<footer> with <address> & <small> from Slide 52, 54, 126)
+       Semantic Footer (CSE326 Unit 2 Slide 52, 54, 126)
        ============================================================================== -->
   <footer>
     <div class="footer-container">
       <div>
         <h3>StyleCraft Garments Management</h3>
-        <p>A responsive web solution for clothing stores and boutique inventory.</p>
+        <p>A unified, responsive web solution for clothing store and boutique inventory.</p>
       </div>
 
       <div>
@@ -183,84 +710,563 @@
   <!-- Scripts -->
   <script src="db.js"></script>
   <script>
-    // First-year student human JavaScript for Dashboard calculation
-    document.addEventListener("DOMContentLoaded", function () {
+    // ==============================================================================
+    // First-Year Student JavaScript: Unified Single-Page Application Logic
+    // ==============================================================================
+    
+    // Global Editing State
+    let currentEditingItemId = null;
+
+    // --- Tab Navigation System ---
+    function switchToTab(tabId) {
+      // 1. Hide all tab contents
+      const tabs = document.querySelectorAll(".tab-content");
+      tabs.forEach(tab => tab.classList.remove("active"));
+
+      // 2. Remove active class from all nav buttons
+      const navButtons = document.querySelectorAll("nav ul li button.nav-link");
+      navButtons.forEach(btn => btn.classList.remove("active"));
+
+      // 3. Show selected tab
+      const targetTab = document.getElementById(tabId);
+      if (targetTab) {
+        targetTab.classList.add("active");
+      }
+
+      // 4. Highlight matching nav button
+      const matchingBtn = document.querySelector(`nav ul li button.nav-link[data-tab="${tabId}"]`);
+      if (matchingBtn) {
+        matchingBtn.classList.add("active");
+      }
+
+      // 5. Scroll to top smoothly
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      // Refresh data for the newly opened tab
+      refreshAllViews();
+    }
+
+    // Set up click listeners for navigation links
+    document.querySelectorAll("nav ul li button.nav-link").forEach(btn => {
+      btn.addEventListener("click", function () {
+        const targetTab = this.getAttribute("data-tab");
+        switchToTab(targetTab);
+      });
+    });
+
+    // Global Alert Function
+    function showGlobalAlert(msg, isSuccess) {
+      const alertBox = document.getElementById("globalAlert");
+      alertBox.className = "alert-box " + (isSuccess ? "alert-success" : "alert-danger");
+      alertBox.textContent = msg;
+      alertBox.style.display = "block";
+      setTimeout(() => {
+        alertBox.style.display = "none";
+      }, 4000);
+    }
+
+    // --- 1. RENDER DASHBOARD ---
+    function renderDashboard() {
       const inventory = DB.getInventory();
       const orders = DB.getOrders();
 
-      // 1. Calculate Summary Totals
-      const totalProducts = inventory.length;
       let totalUnits = 0;
       let totalValue = 0;
       let lowStockItems = [];
 
-      for (let i = 0; i < inventory.length; i++) {
-        const item = inventory[i];
+      inventory.forEach(item => {
         totalUnits += Number(item.stock);
         totalValue += (Number(item.salePrice) * Number(item.stock));
-
         if (Number(item.stock) <= Number(item.minThreshold)) {
           lowStockItems.push(item);
         }
-      }
+      });
 
-      // 2. Update Dashboard UI Numbers
-      document.getElementById("totalProducts").textContent = totalProducts;
-      document.getElementById("totalUnits").textContent = totalUnits;
-      document.getElementById("lowStockCount").textContent = lowStockItems.length;
-      document.getElementById("totalValuation").textContent = "₹" + totalValue.toLocaleString("en-IN");
+      document.getElementById("dashTotalProducts").textContent = inventory.length;
+      document.getElementById("dashTotalUnits").textContent = totalUnits;
+      document.getElementById("dashLowStockCount").textContent = lowStockItems.length;
+      document.getElementById("dashTotalValuation").textContent = "₹" + totalValue.toLocaleString("en-IN");
 
-      // 3. Update Warehouse Capacity Progress Bar
+      // Warehouse Capacity Progress
       const maxCapacity = 100;
       const capacityPercent = Math.min(100, Math.round((totalUnits / maxCapacity) * 100));
-      const capacityBar = document.getElementById("capacityBar");
+      const capacityBar = document.getElementById("dashCapacityBar");
       capacityBar.value = capacityPercent;
-      document.getElementById("capacityLabel").textContent = capacityPercent + "% (" + totalUnits + " / " + maxCapacity + " Units)";
+      document.getElementById("dashCapacityLabel").textContent = `${capacityPercent}% (${totalUnits} / ${maxCapacity} Units)`;
 
-      // 4. Render Low Stock Items Table
-      const lowStockBody = document.getElementById("lowStockTableBody");
+      // Low Stock Table
+      const lowStockBody = document.getElementById("dashLowStockTableBody");
       if (lowStockItems.length === 0) {
         lowStockBody.innerHTML = "<tr><td colspan='4' style='text-align: center; color: var(--success);'>✅ All stock levels are healthy!</td></tr>";
       } else {
         lowStockBody.innerHTML = "";
-        lowStockItems.forEach(function (item) {
+        lowStockItems.forEach(item => {
           const badgeClass = item.stock === 0 ? "badge-danger" : "badge-warning";
-          const statusText = item.stock === 0 ? "Out of Stock" : "Low (" + item.stock + " left)";
-          
-          const row = document.createElement("tr");
-          row.innerHTML = `
+          const statusText = item.stock === 0 ? "Out of Stock" : `Low (${item.stock} left)`;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
             <td><strong>${item.name}</strong> <small>(${item.size})</small></td>
             <td>${item.category}</td>
             <td><mark class="badge ${badgeClass}">${statusText}</mark></td>
-            <td><a href="inventory.html" class="btn btn-secondary btn-sm">Manage</a></td>
+            <td>
+              <button class="btn btn-secondary btn-sm" onclick="quickRestockItem(${item.id})">+10</button>
+            </td>
           `;
-          lowStockBody.appendChild(row);
+          lowStockBody.appendChild(tr);
         });
       }
 
-      // 5. Render Recent Orders Table
-      const recentOrdersBody = document.getElementById("recentOrdersTableBody");
+      // Recent Orders Table
+      const recentOrdersBody = document.getElementById("dashRecentOrdersTableBody");
       if (orders.length === 0) {
         recentOrdersBody.innerHTML = "<tr><td colspan='4' style='text-align: center;'>No orders recorded yet.</td></tr>";
       } else {
         recentOrdersBody.innerHTML = "";
-        // Show up to 5 latest orders
-        orders.slice(0, 5).forEach(function (order) {
+        orders.slice(0, 5).forEach(order => {
           let badgeClass = "badge";
           if (order.status === "Completed") badgeClass = "badge-success";
           else if (order.status === "Pending") badgeClass = "badge-warning";
-          else if (order.status === "Packed") badgeClass = "badge";
+          else if (order.status === "Cancelled") badgeClass = "badge-danger";
 
-          const row = document.createElement("tr");
-          row.innerHTML = `
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
             <td><code>${order.id}</code></td>
             <td>${order.customerName}</td>
             <td><strong>₹${Number(order.totalPrice).toLocaleString("en-IN")}</strong></td>
             <td><mark class="badge ${badgeClass}">${order.status}</mark></td>
           `;
-          recentOrdersBody.appendChild(row);
+          recentOrdersBody.appendChild(tr);
         });
       }
+    }
+
+    // --- 2. RENDER INVENTORY TABLE ---
+    function renderInventory() {
+      const inventory = DB.getInventory();
+      const searchInput = document.getElementById("invSearchInput");
+      const categoryFilter = document.getElementById("invCategoryFilter");
+      const statusFilter = document.getElementById("invStatusFilter");
+      const tableBody = document.getElementById("inventoryTableBody");
+      const filteredCount = document.getElementById("filteredCount");
+      const filteredStockSum = document.getElementById("filteredStockSum");
+
+      const searchTerm = searchInput.value.toLowerCase().trim();
+      const selectedCat = categoryFilter.value;
+      const selectedStatus = statusFilter.value;
+
+      const filtered = inventory.filter(item => {
+        const matchesSearch = item.name.toLowerCase().includes(searchTerm) ||
+                              (item.description && item.description.toLowerCase().includes(searchTerm)) ||
+                              (item.category && item.category.toLowerCase().includes(searchTerm));
+        const matchesCat = selectedCat === "All" || item.category === selectedCat;
+        let matchesStatus = true;
+        if (selectedStatus === "in-stock") matchesStatus = Number(item.stock) > Number(item.minThreshold);
+        else if (selectedStatus === "low-stock") matchesStatus = Number(item.stock) > 0 && Number(item.stock) <= Number(item.minThreshold);
+        else if (selectedStatus === "out-of-stock") matchesStatus = Number(item.stock) === 0;
+
+        return matchesSearch && matchesCat && matchesStatus;
+      });
+
+      tableBody.innerHTML = "";
+
+      if (filtered.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 2rem; color: var(--text-muted);">🔍 No clothing items match your search.</td></tr>`;
+        filteredCount.textContent = "0";
+        filteredStockSum.textContent = "0";
+        return;
+      }
+
+      let totalUnits = 0;
+      filtered.forEach(item => {
+        totalUnits += Number(item.stock);
+        let statusBadge = "";
+        if (Number(item.stock) === 0) {
+          statusBadge = '<mark class="badge badge-danger">Out of Stock</mark>';
+        } else if (Number(item.stock) <= Number(item.minThreshold)) {
+          statusBadge = `<mark class="badge badge-warning">Low (${item.stock} left)</mark>`;
+        } else {
+          statusBadge = `<mark class="badge badge-success">In Stock (${item.stock})</mark>`;
+        }
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><code>SKU-${item.id}</code></td>
+          <td>
+            <strong>${item.name}</strong><br>
+            <small style="color: var(--text-muted);">${item.description || "No description"}</small>
+          </td>
+          <td>${item.category}</td>
+          <td><strong>${item.size}</strong></td>
+          <td>
+            <del>₹${Number(item.originalPrice).toLocaleString("en-IN")}</del>
+            <ins>₹${Number(item.salePrice).toLocaleString("en-IN")}</ins>
+          </td>
+          <td>${item.stock}</td>
+          <td>${statusBadge}</td>
+          <td><small>${item.supplier || "Standard"}</small></td>
+          <td>
+            <button class="btn btn-secondary btn-sm" onclick="quickRestockItem(${item.id})" title="Add 10 units">+10</button>
+            <button class="btn btn-primary btn-sm" onclick="editItemDetails(${item.id})" title="Edit Item">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteInventoryItem(${item.id})" title="Delete Item">Delete</button>
+          </td>
+        `;
+        tableBody.appendChild(tr);
+      });
+
+      filteredCount.textContent = filtered.length;
+      filteredStockSum.textContent = totalUnits;
+    }
+
+    // Filter event listeners
+    document.getElementById("invSearchInput").addEventListener("input", renderInventory);
+    document.getElementById("invCategoryFilter").addEventListener("change", renderInventory);
+    document.getElementById("invStatusFilter").addEventListener("change", renderInventory);
+    document.getElementById("invResetBtn").addEventListener("click", () => {
+      document.getElementById("invSearchInput").value = "";
+      document.getElementById("invCategoryFilter").value = "All";
+      document.getElementById("invStatusFilter").value = "All";
+      renderInventory();
+    });
+
+    // Quick Restock Function
+    function quickRestockItem(id) {
+      const item = DB.getItemById(id);
+      if (item) {
+        item.stock = Number(item.stock) + 10;
+        DB.updateItem(item);
+        showGlobalAlert(`Added 10 units to "${item.name}". Current stock: ${item.stock}`, true);
+        refreshAllViews();
+      }
+    }
+
+    // Delete Inventory Item
+    function deleteInventoryItem(id) {
+      const item = DB.getItemById(id);
+      if (item && confirm(`Remove "${item.name}" from inventory?`)) {
+        DB.deleteItem(id);
+        showGlobalAlert(`"${item.name}" was removed.`, true);
+        refreshAllViews();
+      }
+    }
+
+    // --- 3. ADD / EDIT ITEM LOGIC ---
+    function populateSuppliersDropdown() {
+      const select = document.getElementById("supplierSelect");
+      const suppliers = DB.getSuppliers();
+      select.innerHTML = '<option value="Self / Local Stock">Local In-House Stock</option>';
+      suppliers.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.name;
+        opt.textContent = `${s.name} (${s.city})`;
+        select.appendChild(opt);
+      });
+    }
+
+    function editItemDetails(id) {
+      const item = DB.getItemById(id);
+      if (!item) return;
+
+      currentEditingItemId = item.id;
+      document.getElementById("formTitle").textContent = `Edit Clothing Item (SKU-${item.id})`;
+      document.getElementById("formSubmitBtn").textContent = "🔄 Update Item Details";
+      document.getElementById("cancelEditBtn").style.display = "inline-flex";
+
+      document.getElementById("itemName").value = item.name;
+      document.getElementById("category").value = item.category;
+      document.getElementById("originalPrice").value = item.originalPrice;
+      document.getElementById("salePrice").value = item.salePrice;
+      document.getElementById("stock").value = item.stock;
+      document.getElementById("minThreshold").value = item.minThreshold || 5;
+      document.getElementById("description").value = item.description || "";
+      if (item.dateAdded) document.getElementById("dateAdded").value = item.dateAdded;
+      if (item.supplier) document.getElementById("supplierSelect").value = item.supplier;
+
+      // Radio button for size
+      document.querySelectorAll('input[name="size"]').forEach(radio => {
+        if (radio.value === item.size) radio.checked = true;
+      });
+
+      switchToTab("addItemSection");
+    }
+
+    function cancelEditing() {
+      currentEditingItemId = null;
+      document.getElementById("clothingForm").reset();
+      document.getElementById("dateAdded").value = new Date().toISOString().split("T")[0];
+      document.getElementById("formTitle").textContent = "Add New Clothing Record";
+      document.getElementById("formSubmitBtn").textContent = "💾 Save Clothing Item";
+      document.getElementById("cancelEditBtn").style.display = "none";
+    }
+
+    document.getElementById("clothingForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const name = document.getElementById("itemName").value.trim();
+      const category = document.getElementById("category").value;
+      const originalPrice = parseFloat(document.getElementById("originalPrice").value);
+      const salePrice = parseFloat(document.getElementById("salePrice").value);
+      const stock = parseInt(document.getElementById("stock").value, 10);
+      const minThreshold = parseInt(document.getElementById("minThreshold").value, 10) || 5;
+      const supplier = document.getElementById("supplierSelect").value;
+      const dateAdded = document.getElementById("dateAdded").value;
+      const description = document.getElementById("description").value.trim();
+
+      let size = "M";
+      document.querySelectorAll('input[name="size"]').forEach(r => {
+        if (r.checked) size = r.value;
+      });
+
+      if (salePrice > originalPrice) {
+        showGlobalAlert(`Error: Sale price (₹${salePrice}) cannot exceed Original MRP (₹${originalPrice})!`, false);
+        return;
+      }
+
+      if (currentEditingItemId) {
+        // Update
+        const existing = DB.getItemById(currentEditingItemId);
+        if (existing) {
+          existing.name = name;
+          existing.category = category;
+          existing.size = size;
+          existing.originalPrice = originalPrice;
+          existing.salePrice = salePrice;
+          existing.stock = stock;
+          existing.minThreshold = minThreshold;
+          existing.supplier = supplier;
+          existing.dateAdded = dateAdded;
+          existing.description = description;
+
+          DB.updateItem(existing);
+          showGlobalAlert(`Updated "${name}" successfully!`, true);
+          cancelEditing();
+          switchToTab("inventorySection");
+        }
+      } else {
+        // Create
+        const newItem = {
+          name, category, size, originalPrice, salePrice,
+          stock, minThreshold, supplier, dateAdded, description
+        };
+        DB.addItem(newItem);
+        showGlobalAlert(`🎉 Successfully added "${name}" to stock!`, true);
+        document.getElementById("clothingForm").reset();
+        document.getElementById("dateAdded").value = new Date().toISOString().split("T")[0];
+        refreshAllViews();
+      }
+    });
+
+    // --- 4. ORDERS & BILLING LOGIC ---
+    function populateOrderItemsDropdown() {
+      const select = document.getElementById("orderItemSelect");
+      const inventory = DB.getInventory();
+      select.innerHTML = '<option value="" disabled selected>-- Choose available garment --</option>';
+
+      inventory.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.setAttribute("data-price", item.salePrice);
+        opt.setAttribute("data-stock", item.stock);
+        opt.setAttribute("data-name", item.name);
+
+        if (item.stock === 0) {
+          opt.disabled = true;
+          opt.textContent = `${item.name} (${item.size}) - [OUT OF STOCK]`;
+        } else {
+          opt.textContent = `${item.name} (${item.size}) - ₹${item.salePrice} (Stock: ${item.stock})`;
+        }
+        select.appendChild(opt);
+      });
+    }
+
+    function updateOrderBillTotal() {
+      const select = document.getElementById("orderItemSelect");
+      const qtyInput = document.getElementById("orderQuantity");
+      const stockNotice = document.getElementById("availableStockNotice");
+      const totalDisplay = document.getElementById("totalBillDisplay");
+
+      const selected = select.options[select.selectedIndex];
+      if (!selected || !selected.value) {
+        totalDisplay.textContent = "₹0";
+        stockNotice.textContent = "Select an item to view available stock";
+        return;
+      }
+
+      const price = parseFloat(selected.getAttribute("data-price")) || 0;
+      const availableStock = parseInt(selected.getAttribute("data-stock"), 10) || 0;
+      const qty = parseInt(qtyInput.value, 10) || 1;
+
+      stockNotice.innerHTML = `Available in inventory: <strong>${availableStock} units</strong>`;
+      if (qty > availableStock) {
+        stockNotice.innerHTML += ` <span style="color: var(--danger); font-weight: bold;">(Warning: requested qty exceeds stock!)</span>`;
+      }
+
+      const bill = price * qty;
+      totalDisplay.textContent = "₹" + bill.toLocaleString("en-IN");
+    }
+
+    document.getElementById("orderItemSelect").addEventListener("change", updateOrderBillTotal);
+    document.getElementById("orderQuantity").addEventListener("input", updateOrderBillTotal);
+
+    function renderOrdersTable() {
+      const orders = DB.getOrders();
+      const tbody = document.getElementById("ordersTableBody");
+      tbody.innerHTML = "";
+
+      if (orders.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 2rem;">No orders placed yet.</td></tr>';
+        document.getElementById("ordersCount").textContent = "0";
+        document.getElementById("totalRevenue").textContent = "₹0";
+        return;
+      }
+
+      let revenueSum = 0;
+      orders.forEach(order => {
+        revenueSum += Number(order.totalPrice);
+        let badgeClass = "badge";
+        if (order.status === "Completed") badgeClass = "badge-success";
+        else if (order.status === "Pending") badgeClass = "badge-warning";
+        else if (order.status === "Cancelled") badgeClass = "badge-danger";
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><code>${order.id}</code></td>
+          <td><small>${order.date}</small></td>
+          <td><strong>${order.customerName}</strong></td>
+          <td><small>${order.customerPhone}</small></td>
+          <td>${order.itemName}</td>
+          <td>${order.quantity}</td>
+          <td><strong>₹${Number(order.totalPrice).toLocaleString("en-IN")}</strong></td>
+          <td><mark class="badge">${order.paymentMode}</mark></td>
+          <td><mark class="badge ${badgeClass}">${order.status}</mark></td>
+          <td>
+            <select onchange="updateStatus('${order.id}', this.value)" style="padding: 0.2rem; font-size: 0.8rem;">
+              <option value="Pending" ${order.status === "Pending" ? "selected" : ""}>Pending</option>
+              <option value="Packed" ${order.status === "Packed" ? "selected" : ""}>Packed</option>
+              <option value="Completed" ${order.status === "Completed" ? "selected" : ""}>Completed</option>
+              <option value="Cancelled" ${order.status === "Cancelled" ? "selected" : ""}>Cancelled</option>
+            </select>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("ordersCount").textContent = orders.length;
+      document.getElementById("totalRevenue").textContent = "₹" + revenueSum.toLocaleString("en-IN");
+    }
+
+    function updateStatus(orderId, newStatus) {
+      DB.updateOrderStatus(orderId, newStatus);
+      showGlobalAlert(`Order ${orderId} status changed to ${newStatus}.`, true);
+      refreshAllViews();
+    }
+
+    document.getElementById("orderForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const customerName = document.getElementById("custName").value.trim();
+      const customerPhone = document.getElementById("custPhone").value.trim();
+      const select = document.getElementById("orderItemSelect");
+      const selected = select.options[select.selectedIndex];
+
+      if (!selected || !selected.value) {
+        showGlobalAlert("Please select a clothing garment.", false);
+        return;
+      }
+
+      const itemId = selected.value;
+      const itemName = selected.getAttribute("data-name");
+      const price = parseFloat(selected.getAttribute("data-price"));
+      const availableStock = parseInt(selected.getAttribute("data-stock"), 10);
+      const quantity = parseInt(document.getElementById("orderQuantity").value, 10);
+      const paymentMode = document.getElementById("paymentMode").value;
+
+      if (quantity > availableStock) {
+        showGlobalAlert(`Stock Error: Only ${availableStock} units available!`, false);
+        return;
+      }
+
+      const order = {
+        customerName, customerPhone, itemId, itemName,
+        quantity, totalPrice: price * quantity, paymentMode,
+        status: "Pending"
+      };
+
+      DB.addOrder(order);
+      showGlobalAlert(`🎉 Bill generated for ${customerName}! Total: ₹${price * quantity}. Stock deducted.`, true);
+
+      document.getElementById("orderForm").reset();
+      refreshAllViews();
+      updateOrderBillTotal();
+    });
+
+    // --- 5. SUPPLIERS LOGIC ---
+    function renderSuppliersTable() {
+      const suppliers = DB.getSuppliers();
+      const tbody = document.getElementById("suppliersTableBody");
+      tbody.innerHTML = "";
+
+      if (suppliers.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem;">No suppliers registered.</td></tr>';
+        document.getElementById("totalSuppliers").textContent = "0";
+        return;
+      }
+
+      suppliers.forEach((sup, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><code>SUP-${idx + 1}</code></td>
+          <td><strong>${sup.name}</strong></td>
+          <td>${sup.contactPerson}</td>
+          <td><a href="tel:${sup.phone}">${sup.phone}</a></td>
+          <td><a href="mailto:${sup.email}">${sup.email}</a></td>
+          <td>${sup.city}</td>
+          <td><mark class="badge">${sup.category}</mark></td>
+          <td>
+            <button class="btn btn-danger btn-sm" onclick="removeSupplier(${sup.id})">Remove</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("totalSuppliers").textContent = suppliers.length;
+    }
+
+    function removeSupplier(id) {
+      if (confirm("Remove this supplier from registry?")) {
+        DB.deleteSupplier(id);
+        showGlobalAlert("Supplier removed.", true);
+        refreshAllViews();
+      }
+    }
+
+    document.getElementById("supplierForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const name = document.getElementById("supplierName").value.trim();
+      const contactPerson = document.getElementById("contactPerson").value.trim();
+      const phone = document.getElementById("supPhone").value.trim();
+      const email = document.getElementById("supEmail").value.trim();
+      const city = document.getElementById("supCity").value.trim();
+      const category = document.getElementById("categorySupplied").value;
+
+      DB.addSupplier({ name, contactPerson, phone, email, city, category });
+      showGlobalAlert(`Supplier "${name}" registered!`, true);
+      document.getElementById("supplierForm").reset();
+      refreshAllViews();
+    });
+
+    // Refresh all UI components
+    function refreshAllViews() {
+      renderDashboard();
+      renderInventory();
+      populateSuppliersDropdown();
+      populateOrderItemsDropdown();
+      renderOrdersTable();
+      renderSuppliersTable();
+    }
+
+    // Initial Load
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("dateAdded").value = new Date().toISOString().split("T")[0];
+      refreshAllViews();
     });
   </script>
 

@@ -95,24 +95,47 @@ nav ul {
   flex-wrap: wrap;
 }
 
-nav ul li a {
+/* --- Navigation Tab Links --- */
+nav ul li button.nav-link {
+  background: none;
+  border: none;
   color: #e2e8f0;
   text-decoration: none;
   font-size: 0.95rem;
   font-weight: 500;
-  padding: 0.4rem 0.8rem;
+  padding: 0.45rem 0.9rem;
   border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: inherit;
   transition: all 0.2s ease-in-out;
 }
 
-nav ul li a:hover {
+nav ul li button.nav-link:hover {
   background-color: rgba(255, 255, 255, 0.12);
   color: #ffffff;
 }
 
-nav ul li a.active {
+nav ul li button.nav-link.active {
   background-color: var(--primary-light);
   color: #ffffff;
+}
+
+/* --- Single Page Tab Sections --- */
+.tab-content {
+  display: none;
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* --- Main Layout Container (<main>) --- */
