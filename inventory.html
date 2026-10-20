@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clothing Inventory - StyleCraft</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header Area -->
+  <header>
+    <div class="header-container">
+      <div class="logo-area">
+        <h1>👔 StyleCraft Garments</h1>
+        <p>Clothing Store Inventory & Management System</p>
+      </div>
+      <div class="store-badge">
+        <span>📦 Inventory Management Section</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Bar -->
+  <nav>
+    <div class="nav-container">
+      <ul>
+        <li><a href="index.html">📊 Dashboard</a></li>
+        <li><a href="inventory.html" class="active">👕 Clothing Inventory</a></li>
+        <li><a href="add-item.html">➕ Add New Item</a></li>
+        <li><a href="orders.html">🧾 Orders & Billing</a></li>
+        <li><a href="suppliers.html">🚚 Suppliers</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+
+    <!-- Page Title Area -->
+    <div class="page-title">
+      <div>
+        <h2>Clothing Stock & Catalog</h2>
+        <p>Search, filter, restock, or edit all apparel in the boutique</p>
+      </div>
+      <div>
+        <a href="add-item.html" class="btn btn-primary">+ Add New Apparel</a>
+      </div>
+    </div>
+
+    <!-- Alert Message Banner -->
+    <div id="alertMessage" class="alert-box"></div>
+
+    <!-- Search & Filter Controls Bar -->
+    <section class="filter-bar">
+      <!-- Search Input -->
+      <div class="search-input-wrapper">
+        <label for="searchInput" style="font-size: 0.82rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">
+          Search Garment:
+        </label>
+        <input 
+          type="text" 
+          id="searchInput" 
+          placeholder="Search by name, fabric, or keyword..."
+          autocomplete="off">
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="filter-controls">
+        <!-- Category Filter -->
+        <div>
+          <label for="categoryFilter" style="font-size: 0.82rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">
+            Category:
+          </label>
+          <select id="categoryFilter">
+            <option value="All">All Categories</option>
+            <option value="Men">Men's Apparel</option>
+            <option value="Women">Women's Apparel</option>
+            <option value="Kids">Kids Wear</option>
+            <option value="Unisex">Unisex</option>
+            <option value="Outerwear">Outerwear & Jackets</option>
+          </select>
+        </div>
+
+        <!-- Stock Status Filter -->
+        <div>
+          <label for="statusFilter" style="font-size: 0.82rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">
+            Stock Status:
+          </label>
+          <select id="statusFilter">
+            <option value="All">All Stock Levels</option>
+            <option value="in-stock">In Stock (&gt; 5)</option>
+            <option value="low-stock">Low Stock (1 - 5)</option>
+            <option value="out-of-stock">Out of Stock (0)</option>
+          </select>
+        </div>
+
+        <!-- Reset Button -->
+        <div style="align-self: flex-end;">
+          <button id="resetFiltersBtn" class="btn btn-secondary" style="height: 42px;">
+            Reset Filters
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Complete Semantic Table (CSE326 Unit 2 Slides 99 - 110) -->
+    <section class="table-container">
+      <table>
+        <caption>📋 Current Clothing Inventory Records</caption>
+        <thead>
+          <tr>
+            <th>SKU / ID</th>
+            <th>Garment Name & Details</th>
+            <th>Category</th>
+            <th>Size</th>
+            <th>Price (<del>MRP</del> / <ins>Sale</ins>)</th>
+            <th>Stock Units</th>
+            <th>Status</th>
+            <th>Supplier</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="inventoryTableBody">
+          <!-- Dynamically generated rows -->
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="5">
+              <strong>Total Filtered Items:</strong> <span id="filteredCount">0</span>
+            </td>
+            <td colspan="4">
+              <strong>Total Units in View:</strong> <span id="filteredStockSum">0</span> Units
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+
+    <!-- Semantic Aside with Guidance -->
+    <aside class="info-card">
+      <strong>💡 Tip for Store Staff:</strong>
+      Clicking <em>Quick Restock</em> immediately adds <strong>10 units</strong> to the item's inventory.
+      You can also click <em>Edit</em> to change pricing, description, or size options.
+    </aside>
+
+  </main>
+
+  <!-- Semantic Footer -->
+  <footer>
+    <div class="footer-container">
+      <div>
+        <h3>StyleCraft Garments Management</h3>
+        <p>A responsive web solution for clothing stores and boutique inventory.</p>
+      </div>
+
+      <div>
+        <h4>Store Address</h4>
+        <address>
+          StyleCraft Retail Plaza, Mall Road<br>
+          Jalandhar - 144411, Punjab, India<br>
+          Phone: <a href="tel:+919876543210">+91 98765 43210</a><br>
+          Email: <a href="mailto:contact@stylecraftstore.in">contact@stylecraftstore.in</a>
+        </address>
+      </div>
+
+      <div>
+        <h4>Academic Details</h4>
+        <p>Course: <strong>CSE326 Internet Programming</strong></p>
+        <p>Project: <em>Clothing Store Management System</em></p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <small>&copy; 2026 StyleCraft Garments. Built with semantic HTML5, CSS3 and JavaScript.</small>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="db.js"></script>
+  <script>
+    // First-year student human JavaScript for Filtering and Managing Inventory
+    document.addEventListener("DOMContentLoaded", function () {
+      const searchInput = document.getElementById("searchInput");
+      const categoryFilter = document.getElementById("categoryFilter");
+      const statusFilter = document.getElementById("statusFilter");
+      const resetBtn = document.getElementById("resetFiltersBtn");
+      const tableBody = document.getElementById("inventoryTableBody");
+      const filteredCount = document.getElementById("filteredCount");
+      const filteredStockSum = document.getElementById("filteredStockSum");
+      const alertBox = document.getElementById("alertMessage");
+
+      // Function to show feedback messages
+      function showAlert(msg, isSuccess) {
+        alertBox.className = "alert-box " + (isSuccess ? "alert-success" : "alert-danger");
+        alertBox.textContent = msg;
+        alertBox.style.display = "block";
+        setTimeout(function () {
+          alertBox.style.display = "none";
+        }, 3500);
+      }
+
+      // Function to render the table based on search & filters
+      function renderTable() {
+        const inventory = DB.getInventory();
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        const selectedCat = categoryFilter.value;
+        const selectedStatus = statusFilter.value;
+
+        let filtered = inventory.filter(function (item) {
+          // 1. Search filter
+          const matchesSearch = item.name.toLowerCase().includes(searchTerm) ||
+                                (item.description && item.description.toLowerCase().includes(searchTerm)) ||
+                                (item.category && item.category.toLowerCase().includes(searchTerm));
+
+          // 2. Category filter
+          const matchesCategory = selectedCat === "All" || item.category === selectedCat;
+
+          // 3. Status filter
+          let matchesStatus = true;
+          if (selectedStatus === "in-stock") {
+            matchesStatus = Number(item.stock) > Number(item.minThreshold);
+          } else if (selectedStatus === "low-stock") {
+            matchesStatus = Number(item.stock) > 0 && Number(item.stock) <= Number(item.minThreshold);
+          } else if (selectedStatus === "out-of-stock") {
+            matchesStatus = Number(item.stock) === 0;
+          }
+
+          return matchesSearch && matchesCategory && matchesStatus;
+        });
+
+        // Clear existing rows
+        tableBody.innerHTML = "";
+
+        if (filtered.length === 0) {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="9" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                🔍 No clothing items match your search/filter criteria.
+              </td>
+            </tr>
+          `;
+          filteredCount.textContent = "0";
+          filteredStockSum.textContent = "0";
+          return;
+        }
+
+        let totalUnits = 0;
+
+        filtered.forEach(function (item) {
+          totalUnits += Number(item.stock);
+
+          // Status Badge logic
+          let statusBadge = "";
+          if (Number(item.stock) === 0) {
+            statusBadge = '<mark class="badge badge-danger">Out of Stock</mark>';
+          } else if (Number(item.stock) <= Number(item.minThreshold)) {
+            statusBadge = `<mark class="badge badge-warning">Low (${item.stock} left)</mark>`;
+          } else {
+            statusBadge = `<mark class="badge badge-success">In Stock (${item.stock})</mark>`;
+          }
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><code>SKU-${item.id}</code></td>
+            <td>
+              <strong>${item.name}</strong><br>
+              <small style="color: var(--text-muted);">${item.description || "No description"}</small>
+            </td>
+            <td>${item.category}</td>
+            <td><strong>${item.size}</strong></td>
+            <td>
+              <del>₹${Number(item.originalPrice).toLocaleString("en-IN")}</del>
+              <ins>₹${Number(item.salePrice).toLocaleString("en-IN")}</ins>
+            </td>
+            <td>${item.stock}</td>
+            <td>${statusBadge}</td>
+            <td><small>${item.supplier || "Standard"}</small></td>
+            <td>
+              <button class="btn btn-secondary btn-sm restock-btn" data-id="${item.id}" title="Add 10 units">
+                +10 Restock
+              </button>
+              <a href="add-item.html?edit=${item.id}" class="btn btn-primary btn-sm" title="Edit Item">
+                Edit
+              </a>
+              <button class="btn btn-danger btn-sm delete-btn" data-id="${item.id}" title="Delete Item">
+                Delete
+              </button>
+            </td>
+          `;
+          tableBody.appendChild(tr);
+        });
+
+        // Update footer totals
+        filteredCount.textContent = filtered.length;
+        filteredStockSum.textContent = totalUnits;
+      }
+
+      // Event Listeners for Filters
+      searchInput.addEventListener("input", renderTable);
+      categoryFilter.addEventListener("change", renderTable);
+      statusFilter.addEventListener("change", renderTable);
+
+      resetBtn.addEventListener("click", function () {
+        searchInput.value = "";
+        categoryFilter.value = "All";
+        statusFilter.value = "All";
+        renderTable();
+      });
+
+      // Delegate Actions (Restock & Delete)
+      tableBody.addEventListener("click", function (e) {
+        // Quick Restock
+        if (e.target.classList.contains("restock-btn")) {
+          const id = e.target.getAttribute("data-id");
+          const item = DB.getItemById(id);
+          if (item) {
+            item.stock = Number(item.stock) + 10;
+            DB.updateItem(item);
+            showAlert(`Successfully restocked 10 units of "${item.name}"! Current stock: ${item.stock}`, true);
+            renderTable();
+          }
+        }
+
+        // Delete Item
+        if (e.target.classList.contains("delete-btn")) {
+          const id = e.target.getAttribute("data-id");
+          const item = DB.getItemById(id);
+          if (item) {
+            const confirmDelete = confirm(`Are you sure you want to remove "${item.name}" from inventory?`);
+            if (confirmDelete) {
+              DB.deleteItem(id);
+              showAlert(`Item "${item.name}" has been removed from inventory.`, true);
+              renderTable();
+            }
+          }
+        }
+      });
+
+      // Initial Render
+      renderTable();
+    });
+  </script>
+
+</body>
+</html>

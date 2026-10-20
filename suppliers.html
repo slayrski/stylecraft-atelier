@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suppliers & Vendors - StyleCraft</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header Area -->
+  <header>
+    <div class="header-container">
+      <div class="logo-area">
+        <h1>👔 StyleCraft Garments</h1>
+        <p>Clothing Store Inventory & Management System</p>
+      </div>
+      <div class="store-badge">
+        <span>🏭 Wholesalers & Vendor Directory</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Bar -->
+  <nav>
+    <div class="nav-container">
+      <ul>
+        <li><a href="index.html">📊 Dashboard</a></li>
+        <li><a href="inventory.html">👕 Clothing Inventory</a></li>
+        <li><a href="add-item.html">➕ Add New Item</a></li>
+        <li><a href="orders.html">🧾 Orders & Billing</a></li>
+        <li><a href="suppliers.html" class="active">🚚 Suppliers</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+
+    <!-- Page Title Area -->
+    <div class="page-title">
+      <div>
+        <h2>Apparel Suppliers & Vendors</h2>
+        <p>Manage textile distributors, factory contacts, and procurement contracts</p>
+      </div>
+    </div>
+
+    <!-- Alert Box -->
+    <div id="alertBox" class="alert-box"></div>
+
+    <!-- Add Supplier Form Card (<form>, <fieldset>, <legend>) -->
+    <div class="form-card">
+      <form id="supplierForm">
+        <fieldset>
+          <legend>➕ Register New Garment Supplier</legend>
+
+          <div class="form-grid">
+            <!-- Company / Factory Name -->
+            <div class="form-group">
+              <label for="supplierName">Supplier / Mill Name <span class="required">*</span></label>
+              <input 
+                type="text" 
+                id="supplierName" 
+                name="supplierName" 
+                placeholder="e.g. Surat Textiles Mills Ltd." 
+                required>
+            </div>
+
+            <!-- Contact Person -->
+            <div class="form-group">
+              <label for="contactPerson">Key Contact Person <span class="required">*</span></label>
+              <input 
+                type="text" 
+                id="contactPerson" 
+                name="contactPerson" 
+                placeholder="e.g. Mr. Anil Kapoor" 
+                required>
+            </div>
+
+            <!-- Phone Number -->
+            <div class="form-group">
+              <label for="phone">Phone / WhatsApp Number <span class="required">*</span></label>
+              <input 
+                type="tel" 
+                id="phone" 
+                name="phone" 
+                placeholder="+91 98XXX XXXXX" 
+                required>
+            </div>
+
+            <!-- Email Address (<input type="email"> from Slide 66) -->
+            <div class="form-group">
+              <label for="email">Official Business Email <span class="required">*</span></label>
+              <input 
+                type="email" 
+                id="email" 
+                name="email" 
+                placeholder="sales@millname.com" 
+                required>
+            </div>
+
+            <!-- City / Hub -->
+            <div class="form-group">
+              <label for="city">Manufacturing Hub / City <span class="required">*</span></label>
+              <input 
+                type="text" 
+                id="city" 
+                name="city" 
+                placeholder="e.g. Surat, Gujarat" 
+                required>
+            </div>
+
+            <!-- Category Supplied -->
+            <div class="form-group">
+              <label for="categorySupplied">Specialized Apparel Category <span class="required">*</span></label>
+              <select id="categorySupplied" name="categorySupplied" required>
+                <option value="" disabled selected>-- Select primary category --</option>
+                <option value="Men's Formal & Shirts">Men's Formal & Casual Shirts</option>
+                <option value="Jeans, Jackets & Denim">Jeans, Jackets & Heavy Denim</option>
+                <option value="Women's Ethnic & Western">Women's Ethnic & Western Wear</option>
+                <option value="T-Shirts, Hoodies & Kids Wear">Knitted T-Shirts & Kids Wear</option>
+                <option value="Winter Wear & Blazers">Winter Wear, Coats & Blazers</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="form-actions">
+            <button type="reset" class="btn btn-secondary">Clear</button>
+            <button type="submit" class="btn btn-primary">
+              🏭 Save Supplier
+            </button>
+          </div>
+        </fieldset>
+      </form>
+    </div>
+
+    <!-- Suppliers Table (Slide 99-110) -->
+    <section class="table-container">
+      <table>
+        <caption>🏢 Approved Textile & Apparel Suppliers</caption>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Company Name</th>
+            <th>Contact Person</th>
+            <th>Phone</th>
+            <th>Email</th>
+            <th>Location</th>
+            <th>Category Supplied</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="suppliersTableBody">
+          <!-- Dynamically populated -->
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="8">
+              <strong>Total Active Suppliers:</strong> <span id="totalSuppliers">0</span> Verified Vendors
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+
+    <!-- Semantic Aside -->
+    <aside class="info-card">
+      <strong>🚚 Procurement Tip:</strong>
+      When adding new garments in the <a href="add-item.html">Add New Item</a> page, all registered suppliers above appear automatically in the authorized supplier dropdown.
+    </aside>
+
+  </main>
+
+  <!-- Semantic Footer -->
+  <footer>
+    <div class="footer-container">
+      <div>
+        <h3>StyleCraft Garments Management</h3>
+        <p>A responsive web solution for clothing stores and boutique inventory.</p>
+      </div>
+
+      <div>
+        <h4>Store Address</h4>
+        <address>
+          StyleCraft Retail Plaza, Mall Road<br>
+          Jalandhar - 144411, Punjab, India<br>
+          Phone: <a href="tel:+919876543210">+91 98765 43210</a><br>
+          Email: <a href="mailto:contact@stylecraftstore.in">contact@stylecraftstore.in</a>
+        </address>
+      </div>
+
+      <div>
+        <h4>Academic Details</h4>
+        <p>Course: <strong>CSE326 Internet Programming</strong></p>
+        <p>Project: <em>Clothing Store Management System</em></p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <small>&copy; 2026 StyleCraft Garments. Built with semantic HTML5, CSS3 and JavaScript.</small>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="db.js"></script>
+  <script>
+    // First-year student human JavaScript for Supplier Directory
+    document.addEventListener("DOMContentLoaded", function () {
+      const supplierForm = document.getElementById("supplierForm");
+      const alertBox = document.getElementById("alertBox");
+      const tableBody = document.getElementById("suppliersTableBody");
+      const totalCount = document.getElementById("totalSuppliers");
+
+      function showAlert(msg, isSuccess) {
+        alertBox.className = "alert-box " + (isSuccess ? "alert-success" : "alert-danger");
+        alertBox.textContent = msg;
+        alertBox.style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setTimeout(function () {
+          alertBox.style.display = "none";
+        }, 3500);
+      }
+
+      function renderSuppliers() {
+        const suppliers = DB.getSuppliers();
+        tableBody.innerHTML = "";
+
+        if (suppliers.length === 0) {
+          tableBody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem;">No suppliers registered yet.</td></tr>';
+          totalCount.textContent = "0";
+          return;
+        }
+
+        suppliers.forEach(function (sup, index) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><code>SUP-${index + 1}</code></td>
+            <td><strong>${sup.name}</strong></td>
+            <td>${sup.contactPerson}</td>
+            <td><a href="tel:${sup.phone}">${sup.phone}</a></td>
+            <td><a href="mailto:${sup.email}">${sup.email}</a></td>
+            <td>${sup.city}</td>
+            <td><mark class="badge">${sup.category}</mark></td>
+            <td>
+              <button class="btn btn-danger btn-sm delete-supplier-btn" data-id="${sup.id}">
+                Remove
+              </button>
+            </td>
+          `;
+          tableBody.appendChild(tr);
+        });
+
+        totalCount.textContent = suppliers.length;
+      }
+
+      // Add Supplier Form
+      supplierForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const name = document.getElementById("supplierName").value.trim();
+        const contactPerson = document.getElementById("contactPerson").value.trim();
+        const phone = document.getElementById("phone").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const city = document.getElementById("city").value.trim();
+        const category = document.getElementById("categorySupplied").value;
+
+        const newSup = {
+          name: name,
+          contactPerson: contactPerson,
+          phone: phone,
+          email: email,
+          city: city,
+          category: category
+        };
+
+        DB.addSupplier(newSup);
+        showAlert(`🎉 Supplier "${name}" registered successfully!`, true);
+        supplierForm.reset();
+        renderSuppliers();
+      });
+
+      // Delete Supplier
+      tableBody.addEventListener("click", function (e) {
+        if (e.target.classList.contains("delete-supplier-btn")) {
+          const id = e.target.getAttribute("data-id");
+          if (confirm("Are you sure you want to remove this supplier?")) {
+            DB.deleteSupplier(id);
+            showAlert("Supplier removed.", true);
+            renderSuppliers();
+          }
+        }
+      });
+
+      // Initial Render
+      renderSuppliers();
+    });
+  </script>
+
+</body>
+</html>

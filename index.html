@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Clothing Store Management</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ==============================================================================
+       Header Area (Semantic <header> Tag from CSE326 Unit 2 Slide 46)
+       ============================================================================== -->
+  <header>
+    <div class="header-container">
+      <div class="logo-area">
+        <h1>👔 StyleCraft Garments</h1>
+        <p>Clothing Store Inventory & Management System</p>
+      </div>
+      <div class="store-badge">
+        <span>📍 Branch: Main Outlet | Academic Year 2026</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==============================================================================
+       Navigation Bar (<nav> Tag from CSE326 Unit 2 Slide 28 & 47)
+       ============================================================================== -->
+  <nav>
+    <div class="nav-container">
+      <ul>
+        <li><a href="index.html" class="active">📊 Dashboard</a></li>
+        <li><a href="inventory.html">👕 Clothing Inventory</a></li>
+        <li><a href="add-item.html">➕ Add New Item</a></li>
+        <li><a href="orders.html">🧾 Orders & Billing</a></li>
+        <li><a href="suppliers.html">🚚 Suppliers</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ==============================================================================
+       Main Page Content (<main> Tag from CSE326 Unit 2 Slide 48)
+       ============================================================================== -->
+  <main>
+
+    <!-- Page Title & Overview -->
+    <div class="page-title">
+      <div>
+        <h2>Store Dashboard & Analytics</h2>
+        <p>Real-time overview of clothing inventory, orders, and stock levels</p>
+      </div>
+      <div>
+        <a href="add-item.html" class="btn btn-primary">+ Add New Clothing Item</a>
+      </div>
+    </div>
+
+    <!-- Quick Stats Grid -->
+    <section class="stats-grid">
+      <!-- Total Clothing Products -->
+      <article class="stat-card">
+        <h3>Total Products</h3>
+        <div class="stat-value" id="totalProducts">0</div>
+        <p class="stat-sub">Active clothing categories tracked</p>
+      </article>
+
+      <!-- Total Units in Stock -->
+      <article class="stat-card">
+        <h3>Total Units In Stock</h3>
+        <div class="stat-value" id="totalUnits">0</div>
+        <p class="stat-sub">Garments physically present in store</p>
+      </article>
+
+      <!-- Low Stock Warnings -->
+      <article class="stat-card">
+        <h3>Low Stock Alerts</h3>
+        <div class="stat-value" id="lowStockCount" style="color: var(--danger);">0</div>
+        <p class="stat-sub">Items below re-order threshold (&le; 5 units)</p>
+      </article>
+
+      <!-- Total Store Valuation -->
+      <article class="stat-card">
+        <h3>Total Inventory Value</h3>
+        <div class="stat-value" id="totalValuation">₹0</div>
+        <p class="stat-sub">Calculated at current discounted selling price</p>
+      </article>
+    </section>
+
+    <!-- Store Capacity Progress Section (<progress> from Unit 2 Slide 78) -->
+    <section class="stat-card" style="margin-bottom: 2rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+        <h3 style="margin-bottom: 0;">Warehouse Storage Capacity</h3>
+        <span id="capacityLabel" style="font-weight: 600; font-size: 0.9rem;">0% Utilized</span>
+      </div>
+      <progress id="capacityBar" value="0" max="100"></progress>
+      <small style="color: var(--text-muted); display: block; margin-top: 0.4rem;">
+        Optimal store limit: <strong>100 units</strong>. Restock when levels dip below 30%.
+      </small>
+    </section>
+
+    <!-- Side-by-side Tables: Low Stock Warnings & Recent Orders -->
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem;">
+      
+      <!-- Low Stock Items Table -->
+      <div class="table-container">
+        <table>
+          <caption>⚠️ Attention Needed: Low Stock Items</caption>
+          <thead>
+            <tr>
+              <th>Clothing Item</th>
+              <th>Category</th>
+              <th>Stock</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="lowStockTableBody">
+            <!-- Dynamically populated by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Recent Customer Orders Table -->
+      <div class="table-container">
+        <table>
+          <caption>🛍️ Recent Customer Orders</caption>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="recentOrdersTableBody">
+            <!-- Dynamically populated by JS -->
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- Aside Box: Semantic Tag Demonstration & Store Instructions -->
+    <aside class="info-card">
+      <strong>📌 Store Manager Note:</strong>
+      All garment pricing follows our seasonal promotional discount. Original retail price is indicated using
+      <del>del tags</del> and the current discounted sale price using <ins>ins tags</ins>.
+      All items have an assigned <abbr title="Stock Keeping Unit">SKU</abbr> tracking identifier.
+    </aside>
+
+  </main>
+
+  <!-- ==============================================================================
+       Semantic Footer (<footer> with <address> & <small> from Slide 52, 54, 126)
+       ============================================================================== -->
+  <footer>
+    <div class="footer-container">
+      <div>
+        <h3>StyleCraft Garments Management</h3>
+        <p>A responsive web solution for clothing stores and boutique inventory.</p>
+      </div>
+
+      <div>
+        <h4>Store Address</h4>
+        <address>
+          StyleCraft Retail Plaza, Mall Road<br>
+          Jalandhar - 144411, Punjab, India<br>
+          Phone: <a href="tel:+919876543210">+91 98765 43210</a><br>
+          Email: <a href="mailto:contact@stylecraftstore.in">contact@stylecraftstore.in</a>
+        </address>
+      </div>
+
+      <div>
+        <h4>Academic Details</h4>
+        <p>Course: <strong>CSE326 Internet Programming</strong></p>
+        <p>Project: <em>Clothing Store Management System</em></p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <small>&copy; 2026 StyleCraft Garments. Built with semantic HTML5, CSS3 and JavaScript.</small>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="db.js"></script>
+  <script>
+    // First-year student human JavaScript for Dashboard calculation
+    document.addEventListener("DOMContentLoaded", function () {
+      const inventory = DB.getInventory();
+      const orders = DB.getOrders();
+
+      // 1. Calculate Summary Totals
+      const totalProducts = inventory.length;
+      let totalUnits = 0;
+      let totalValue = 0;
+      let lowStockItems = [];
+
+      for (let i = 0; i < inventory.length; i++) {
+        const item = inventory[i];
+        totalUnits += Number(item.stock);
+        totalValue += (Number(item.salePrice) * Number(item.stock));
+
+        if (Number(item.stock) <= Number(item.minThreshold)) {
+          lowStockItems.push(item);
+        }
+      }
+
+      // 2. Update Dashboard UI Numbers
+      document.getElementById("totalProducts").textContent = totalProducts;
+      document.getElementById("totalUnits").textContent = totalUnits;
+      document.getElementById("lowStockCount").textContent = lowStockItems.length;
+      document.getElementById("totalValuation").textContent = "₹" + totalValue.toLocaleString("en-IN");
+
+      // 3. Update Warehouse Capacity Progress Bar
+      const maxCapacity = 100;
+      const capacityPercent = Math.min(100, Math.round((totalUnits / maxCapacity) * 100));
+      const capacityBar = document.getElementById("capacityBar");
+      capacityBar.value = capacityPercent;
+      document.getElementById("capacityLabel").textContent = capacityPercent + "% (" + totalUnits + " / " + maxCapacity + " Units)";
+
+      // 4. Render Low Stock Items Table
+      const lowStockBody = document.getElementById("lowStockTableBody");
+      if (lowStockItems.length === 0) {
+        lowStockBody.innerHTML = "<tr><td colspan='4' style='text-align: center; color: var(--success);'>✅ All stock levels are healthy!</td></tr>";
+      } else {
+        lowStockBody.innerHTML = "";
+        lowStockItems.forEach(function (item) {
+          const badgeClass = item.stock === 0 ? "badge-danger" : "badge-warning";
+          const statusText = item.stock === 0 ? "Out of Stock" : "Low (" + item.stock + " left)";
+          
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td><strong>${item.name}</strong> <small>(${item.size})</small></td>
+            <td>${item.category}</td>
+            <td><mark class="badge ${badgeClass}">${statusText}</mark></td>
+            <td><a href="inventory.html" class="btn btn-secondary btn-sm">Manage</a></td>
+          `;
+          lowStockBody.appendChild(row);
+        });
+      }
+
+      // 5. Render Recent Orders Table
+      const recentOrdersBody = document.getElementById("recentOrdersTableBody");
+      if (orders.length === 0) {
+        recentOrdersBody.innerHTML = "<tr><td colspan='4' style='text-align: center;'>No orders recorded yet.</td></tr>";
+      } else {
+        recentOrdersBody.innerHTML = "";
+        // Show up to 5 latest orders
+        orders.slice(0, 5).forEach(function (order) {
+          let badgeClass = "badge";
+          if (order.status === "Completed") badgeClass = "badge-success";
+          else if (order.status === "Pending") badgeClass = "badge-warning";
+          else if (order.status === "Packed") badgeClass = "badge";
+
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td><code>${order.id}</code></td>
+            <td>${order.customerName}</td>
+            <td><strong>₹${Number(order.totalPrice).toLocaleString("en-IN")}</strong></td>
+            <td><mark class="badge ${badgeClass}">${order.status}</mark></td>
+          `;
+          recentOrdersBody.appendChild(row);
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>

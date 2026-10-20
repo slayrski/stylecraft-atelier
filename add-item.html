@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add / Edit Clothing Item - StyleCraft</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header Area -->
+  <header>
+    <div class="header-container">
+      <div class="logo-area">
+        <h1>👔 StyleCraft Garments</h1>
+        <p>Clothing Store Inventory & Management System</p>
+      </div>
+      <div class="store-badge">
+        <span>📝 Product Catalog Entry</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Bar -->
+  <nav>
+    <div class="nav-container">
+      <ul>
+        <li><a href="index.html">📊 Dashboard</a></li>
+        <li><a href="inventory.html">👕 Clothing Inventory</a></li>
+        <li><a href="add-item.html" class="active">➕ Add New Item</a></li>
+        <li><a href="orders.html">🧾 Orders & Billing</a></li>
+        <li><a href="suppliers.html">🚚 Suppliers</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+
+    <!-- Page Title Area -->
+    <div class="page-title">
+      <div>
+        <h2 id="formTitle">Add New Clothing Record</h2>
+        <p>Enter garment specifications, pricing, stock levels, and vendor details</p>
+      </div>
+      <div>
+        <a href="inventory.html" class="btn btn-secondary">&larr; Back to Inventory</a>
+      </div>
+    </div>
+
+    <!-- Alert Message Box -->
+    <div id="alertBox" class="alert-box"></div>
+
+    <!-- Form Card with Semantic <form>, <fieldset>, <legend> (CSE326 Unit 2 Slides 61-98, 127) -->
+    <div class="form-card">
+      <form id="clothingForm">
+        
+        <!-- Fieldset 1: Basic Apparel Identification -->
+        <fieldset>
+          <legend>👗 Basic Garment Details</legend>
+          
+          <div class="form-grid">
+            <!-- Item Name -->
+            <div class="form-group full-width">
+              <label for="itemName">Garment / Item Name <span class="required">*</span></label>
+              <input 
+                type="text" 
+                id="itemName" 
+                name="itemName" 
+                placeholder="e.g. Vintage Wash Denim Jacket, Slim Fit Chinos" 
+                required 
+                minlength="3" 
+                maxlength="100">
+            </div>
+
+            <!-- Category -->
+            <div class="form-group">
+              <label for="category">Apparel Category <span class="required">*</span></label>
+              <select id="category" name="category" required>
+                <option value="" disabled selected>Select Category</option>
+                <option value="Men">Men's Apparel</option>
+                <option value="Women">Women's Apparel</option>
+                <option value="Kids">Kids Wear</option>
+                <option value="Unisex">Unisex Apparel</option>
+                <option value="Outerwear">Outerwear & Jackets</option>
+              </select>
+            </div>
+
+            <!-- Size Selection (Radio Buttons from Slide 72) -->
+            <div class="form-group">
+              <label>Garment Size <span class="required">*</span></label>
+              <div class="radio-group">
+                <label class="radio-option">
+                  <input type="radio" name="size" value="S" required> S
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="size" value="M" checked> M
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="size" value="L"> L
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="size" value="XL"> XL
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="size" value="XXL"> XXL
+                </label>
+              </div>
+            </div>
+
+            <!-- Date Added (<input type="date"> from Slide 68) -->
+            <div class="form-group">
+              <label for="dateAdded">Date Added to Stock <span class="required">*</span></label>
+              <input type="date" id="dateAdded" name="dateAdded" required>
+            </div>
+
+            <!-- Fabric / Description (<textarea> from Slide 75) -->
+            <div class="form-group full-width">
+              <label for="description">Fabric & Product Description</label>
+              <textarea 
+                id="description" 
+                name="description" 
+                placeholder="Specify fabric composition (e.g. 100% Cotton, Rayon blend), collar type, wash instructions..."></textarea>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Fieldset 2: Pricing & Stock Levels -->
+        <fieldset>
+          <legend>💰 Pricing & Inventory Control</legend>
+
+          <div class="form-grid">
+            <!-- Original MRP Price -->
+            <div class="form-group">
+              <label for="originalPrice">Original MRP Price (₹) <span class="required">*</span></label>
+              <input 
+                type="number" 
+                id="originalPrice" 
+                name="originalPrice" 
+                placeholder="e.g. 1999" 
+                min="1" 
+                step="1" 
+                required>
+              <small style="color: var(--text-muted);">Displays as crossed-out <del>MRP</del></small>
+            </div>
+
+            <!-- Discounted Sale Price -->
+            <div class="form-group">
+              <label for="salePrice">Discounted Sale Price (₹) <span class="required">*</span></label>
+              <input 
+                type="number" 
+                id="salePrice" 
+                name="salePrice" 
+                placeholder="e.g. 1499" 
+                min="1" 
+                step="1" 
+                required>
+              <small style="color: var(--text-muted);">Customer billing price</small>
+            </div>
+
+            <!-- Current Stock Units -->
+            <div class="form-group">
+              <label for="stock">Initial Stock Quantity <span class="required">*</span></label>
+              <input 
+                type="number" 
+                id="stock" 
+                name="stock" 
+                placeholder="Units currently available" 
+                min="0" 
+                value="10" 
+                required>
+            </div>
+
+            <!-- Low Stock Alert Threshold -->
+            <div class="form-group">
+              <label for="minThreshold">Low Stock Alert Threshold</label>
+              <input 
+                type="number" 
+                id="minThreshold" 
+                name="minThreshold" 
+                placeholder="Default is 5 units" 
+                min="1" 
+                value="5" 
+                required>
+              <small style="color: var(--text-muted);">Triggers warning when stock falls below this</small>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Fieldset 3: Vendor / Supplier Assignment -->
+        <fieldset>
+          <legend>🏭 Supplier Details</legend>
+
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label for="supplierSelect">Authorized Clothing Supplier</label>
+              <select id="supplierSelect" name="supplier">
+                <option value="Self / Local Stock">Local In-House Stock</option>
+                <!-- Filled dynamically from DB.getSuppliers() -->
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Form Action Buttons (<button> from Slide 74) -->
+        <div class="form-actions">
+          <button type="reset" class="btn btn-secondary">Clear / Reset Fields</button>
+          <button type="submit" class="btn btn-primary" id="submitBtn">
+            💾 Save Clothing Item
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Aside Box: Input Validation Guidance -->
+    <aside class="info-card">
+      <strong>📋 Form Validation Rules:</strong>
+      All fields marked with an asterisk (<span class="required">*</span>) are mandatory.
+      Sale price should be less than or equal to the original MRP price.
+    </aside>
+
+  </main>
+
+  <!-- Semantic Footer -->
+  <footer>
+    <div class="footer-container">
+      <div>
+        <h3>StyleCraft Garments Management</h3>
+        <p>A responsive web solution for clothing stores and boutique inventory.</p>
+      </div>
+
+      <div>
+        <h4>Store Address</h4>
+        <address>
+          StyleCraft Retail Plaza, Mall Road<br>
+          Jalandhar - 144411, Punjab, India<br>
+          Phone: <a href="tel:+919876543210">+91 98765 43210</a><br>
+          Email: <a href="mailto:contact@stylecraftstore.in">contact@stylecraftstore.in</a>
+        </address>
+      </div>
+
+      <div>
+        <h4>Academic Details</h4>
+        <p>Course: <strong>CSE326 Internet Programming</strong></p>
+        <p>Project: <em>Clothing Store Management System</em></p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <small>&copy; 2026 StyleCraft Garments. Built with semantic HTML5, CSS3 and JavaScript.</small>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="db.js"></script>
+  <script>
+    // First-year student human JavaScript for Adding & Editing Products
+    document.addEventListener("DOMContentLoaded", function () {
+      const form = document.getElementById("clothingForm");
+      const alertBox = document.getElementById("alertBox");
+      const dateInput = document.getElementById("dateAdded");
+      const supplierSelect = document.getElementById("supplierSelect");
+      const formTitle = document.getElementById("formTitle");
+      const submitBtn = document.getElementById("submitBtn");
+
+      // Default date to today's date
+      dateInput.value = new Date().toISOString().split("T")[0];
+
+      // Populate Suppliers dropdown
+      const suppliers = DB.getSuppliers();
+      suppliers.forEach(function (s) {
+        const opt = document.createElement("option");
+        opt.value = s.name;
+        opt.textContent = s.name + " (" + s.city + ")";
+        supplierSelect.appendChild(opt);
+      });
+
+      // Check if URL has ?edit=ID for editing existing product
+      const urlParams = new URLSearchParams(window.location.search);
+      const editId = urlParams.get("edit");
+      let editingItem = null;
+
+      if (editId) {
+        editingItem = DB.getItemById(editId);
+        if (editingItem) {
+          formTitle.textContent = "Edit Clothing Item (SKU-" + editingItem.id + ")";
+          submitBtn.textContent = "🔄 Update Item Details";
+
+          // Populate fields
+          document.getElementById("itemName").value = editingItem.name;
+          document.getElementById("category").value = editingItem.category;
+          document.getElementById("originalPrice").value = editingItem.originalPrice;
+          document.getElementById("salePrice").value = editingItem.salePrice;
+          document.getElementById("stock").value = editingItem.stock;
+          document.getElementById("minThreshold").value = editingItem.minThreshold || 5;
+          document.getElementById("description").value = editingItem.description || "";
+          if (editingItem.dateAdded) dateInput.value = editingItem.dateAdded;
+          if (editingItem.supplier) supplierSelect.value = editingItem.supplier;
+
+          // Set radio button for size
+          const sizeRadios = document.getElementsByName("size");
+          for (let i = 0; i < sizeRadios.length; i++) {
+            if (sizeRadios[i].value === editingItem.size) {
+              sizeRadios[i].checked = true;
+              break;
+            }
+          }
+        }
+      }
+
+      function showAlert(msg, isSuccess) {
+        alertBox.className = "alert-box " + (isSuccess ? "alert-success" : "alert-danger");
+        alertBox.textContent = msg;
+        alertBox.style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (isSuccess) {
+          setTimeout(function () {
+            alertBox.style.display = "none";
+          }, 4000);
+        }
+      }
+
+      // Handle Form Submit
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const name = document.getElementById("itemName").value.trim();
+        const category = document.getElementById("category").value;
+        const originalPrice = parseFloat(document.getElementById("originalPrice").value);
+        const salePrice = parseFloat(document.getElementById("salePrice").value);
+        const stock = parseInt(document.getElementById("stock").value, 10);
+        const minThreshold = parseInt(document.getElementById("minThreshold").value, 10) || 5;
+        const supplier = supplierSelect.value;
+        const dateAdded = dateInput.value;
+        const description = document.getElementById("description").value.trim();
+
+        // Selected Size
+        let size = "M";
+        const sizeRadios = document.getElementsByName("size");
+        for (let i = 0; i < sizeRadios.length; i++) {
+          if (sizeRadios[i].checked) {
+            size = sizeRadios[i].value;
+            break;
+          }
+        }
+
+        // Logical Validation: Sale price cannot exceed MRP
+        if (salePrice > originalPrice) {
+          showAlert("Validation Error: Sale price (₹" + salePrice + ") cannot be higher than Original MRP (₹" + originalPrice + ")!", false);
+          return;
+        }
+
+        if (stock < 0) {
+          showAlert("Validation Error: Stock quantity cannot be negative!", false);
+          return;
+        }
+
+        if (editingItem) {
+          // Update Existing Item
+          editingItem.name = name;
+          editingItem.category = category;
+          editingItem.size = size;
+          editingItem.originalPrice = originalPrice;
+          editingItem.salePrice = salePrice;
+          editingItem.stock = stock;
+          editingItem.minThreshold = minThreshold;
+          editingItem.supplier = supplier;
+          editingItem.dateAdded = dateAdded;
+          editingItem.description = description;
+
+          DB.updateItem(editingItem);
+          showAlert("✅ Clothing item updated successfully! Redirecting to inventory...", true);
+          setTimeout(function () {
+            window.location.href = "inventory.html";
+          }, 1500);
+        } else {
+          // Add New Item
+          const newItem = {
+            name: name,
+            category: category,
+            size: size,
+            originalPrice: originalPrice,
+            salePrice: salePrice,
+            stock: stock,
+            minThreshold: minThreshold,
+            supplier: supplier,
+            dateAdded: dateAdded,
+            description: description
+          };
+
+          DB.addItem(newItem);
+          showAlert("🎉 Successfully added \"" + name + "\" to inventory!", true);
+          form.reset();
+          dateInput.value = new Date().toISOString().split("T")[0];
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

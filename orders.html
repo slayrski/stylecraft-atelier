@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orders & Billing - StyleCraft</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header Area -->
+  <header>
+    <div class="header-container">
+      <div class="logo-area">
+        <h1>👔 StyleCraft Garments</h1>
+        <p>Clothing Store Inventory & Management System</p>
+      </div>
+      <div class="store-badge">
+        <span>🧾 Sales & Order Dispatch</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Bar -->
+  <nav>
+    <div class="nav-container">
+      <ul>
+        <li><a href="index.html">📊 Dashboard</a></li>
+        <li><a href="inventory.html">👕 Clothing Inventory</a></li>
+        <li><a href="add-item.html">➕ Add New Item</a></li>
+        <li><a href="orders.html" class="active">🧾 Orders & Billing</a></li>
+        <li><a href="suppliers.html">🚚 Suppliers</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+
+    <!-- Page Title Area -->
+    <div class="page-title">
+      <div>
+        <h2>Customer Billing & Orders</h2>
+        <p>Generate customer invoices, track dispatch statuses, and monitor daily sales</p>
+      </div>
+    </div>
+
+    <!-- Alert Box -->
+    <div id="alertBox" class="alert-box"></div>
+
+    <!-- Order Creation Form Card (<form>, <fieldset>, <legend>) -->
+    <div class="form-card">
+      <form id="orderForm">
+        <fieldset>
+          <legend>🛍️ New Sales Bill Generation</legend>
+
+          <div class="form-grid">
+            <!-- Customer Name -->
+            <div class="form-group">
+              <label for="customerName">Customer Name <span class="required">*</span></label>
+              <input 
+                type="text" 
+                id="customerName" 
+                name="customerName" 
+                placeholder="e.g. Ananya Sharma" 
+                required>
+            </div>
+
+            <!-- Customer Phone -->
+            <div class="form-group">
+              <label for="customerPhone">Contact / Mobile Number <span class="required">*</span></label>
+              <input 
+                type="tel" 
+                id="customerPhone" 
+                name="customerPhone" 
+                placeholder="10-digit mobile number" 
+                pattern="[0-9]{10}" 
+                title="Please enter a valid 10 digit mobile number"
+                required>
+            </div>
+
+            <!-- Clothing Item Selection -->
+            <div class="form-group">
+              <label for="orderItemSelect">Select Clothing Garment <span class="required">*</span></label>
+              <select id="orderItemSelect" name="orderItemSelect" required>
+                <option value="" disabled selected>-- Choose available garment --</option>
+                <!-- Filled dynamically with items having stock > 0 -->
+              </select>
+            </div>
+
+            <!-- Order Quantity -->
+            <div class="form-group">
+              <label for="orderQuantity">Quantity <span class="required">*</span></label>
+              <input 
+                type="number" 
+                id="orderQuantity" 
+                name="orderQuantity" 
+                value="1" 
+                min="1" 
+                required>
+              <small id="availableStockNotice" style="color: var(--text-muted);">
+                Select an item to view available stock
+              </small>
+            </div>
+
+            <!-- Payment Mode -->
+            <div class="form-group">
+              <label for="paymentMode">Payment Method <span class="required">*</span></label>
+              <select id="paymentMode" name="paymentMode" required>
+                <option value="UPI">UPI / QR Scan (GooglePay, PhonePe, Paytm)</option>
+                <option value="Cash">Cash at Counter</option>
+                <option value="Card">Debit / Credit Card</option>
+              </select>
+            </div>
+
+            <!-- Real-time Bill Preview Card -->
+            <div class="form-group" style="background-color: #f8fafc; padding: 0.85rem; border-radius: 6px; border: 1px dashed var(--border-color);">
+              <label>Estimated Total Bill</label>
+              <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);" id="totalBillDisplay">
+                ₹0
+              </div>
+              <small style="color: var(--text-muted);">Includes all applicable store discounts</small>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="form-actions">
+            <button type="reset" class="btn btn-secondary">Clear</button>
+            <button type="submit" class="btn btn-success">
+              ✅ Confirm Sale & Deduct Stock
+            </button>
+          </div>
+        </fieldset>
+      </form>
+    </div>
+
+    <!-- Orders Table (Slide 99-110) -->
+    <section class="table-container">
+      <table>
+        <caption>📜 Customer Orders & Fulfillment Log</caption>
+        <thead>
+          <tr>
+            <th>Order Ref</th>
+            <th>Date</th>
+            <th>Customer Name</th>
+            <th>Contact</th>
+            <th>Garment Purchased</th>
+            <th>Qty</th>
+            <th>Total Bill</th>
+            <th>Payment</th>
+            <th>Status</th>
+            <th>Change Status</th>
+          </tr>
+        </thead>
+        <tbody id="ordersTableBody">
+          <!-- Dynamically populated -->
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="6">
+              <strong>Total Completed Orders:</strong> <span id="ordersCount">0</span>
+            </td>
+            <td colspan="4">
+              <strong>Total Sales Revenue:</strong> <span id="totalRevenue">₹0</span>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+
+    <!-- Semantic Aside -->
+    <aside class="info-card">
+      <strong>📦 Order Workflow Explanation:</strong>
+      When an order is created, status defaults to <strong>Pending</strong> and garment stock is immediately deducted from the warehouse.
+      Once garments are bagged, advance status to <strong>Packed</strong>, then <strong>Completed</strong> upon handoff.
+    </aside>
+
+  </main>
+
+  <!-- Semantic Footer -->
+  <footer>
+    <div class="footer-container">
+      <div>
+        <h3>StyleCraft Garments Management</h3>
+        <p>A responsive web solution for clothing stores and boutique inventory.</p>
+      </div>
+
+      <div>
+        <h4>Store Address</h4>
+        <address>
+          StyleCraft Retail Plaza, Mall Road<br>
+          Jalandhar - 144411, Punjab, India<br>
+          Phone: <a href="tel:+919876543210">+91 98765 43210</a><br>
+          Email: <a href="mailto:contact@stylecraftstore.in">contact@stylecraftstore.in</a>
+        </address>
+      </div>
+
+      <div>
+        <h4>Academic Details</h4>
+        <p>Course: <strong>CSE326 Internet Programming</strong></p>
+        <p>Project: <em>Clothing Store Management System</em></p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <small>&copy; 2026 StyleCraft Garments. Built with semantic HTML5, CSS3 and JavaScript.</small>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="db.js"></script>
+  <script>
+    // First-year student human JavaScript for Billing and Order Management
+    document.addEventListener("DOMContentLoaded", function () {
+      const orderForm = document.getElementById("orderForm");
+      const itemSelect = document.getElementById("orderItemSelect");
+      const qtyInput = document.getElementById("orderQuantity");
+      const stockNotice = document.getElementById("availableStockNotice");
+      const totalDisplay = document.getElementById("totalBillDisplay");
+      const alertBox = document.getElementById("alertBox");
+      const tableBody = document.getElementById("ordersTableBody");
+      const ordersCount = document.getElementById("ordersCount");
+      const totalRevenue = document.getElementById("totalRevenue");
+
+      function showAlert(msg, isSuccess) {
+        alertBox.className = "alert-box " + (isSuccess ? "alert-success" : "alert-danger");
+        alertBox.textContent = msg;
+        alertBox.style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setTimeout(function () {
+          alertBox.style.display = "none";
+        }, 4000);
+      }
+
+      // Populate Garment dropdown with available stock
+      function populateItemDropdown() {
+        const inventory = DB.getInventory();
+        itemSelect.innerHTML = '<option value="" disabled selected>-- Choose available garment --</option>';
+
+        inventory.forEach(function (item) {
+          const opt = document.createElement("option");
+          opt.value = item.id;
+          opt.setAttribute("data-price", item.salePrice);
+          opt.setAttribute("data-stock", item.stock);
+          opt.setAttribute("data-name", item.name);
+
+          if (item.stock === 0) {
+            opt.disabled = true;
+            opt.textContent = `${item.name} (${item.size}) - [OUT OF STOCK]`;
+          } else {
+            opt.textContent = `${item.name} (${item.size}) - ₹${item.salePrice} (Stock: ${item.stock})`;
+          }
+          itemSelect.appendChild(opt);
+        });
+      }
+
+      // Live Calculation of Total Bill
+      function updateTotal() {
+        const selected = itemSelect.options[itemSelect.selectedIndex];
+        if (!selected || !selected.value) {
+          totalDisplay.textContent = "₹0";
+          stockNotice.textContent = "Select an item to view available stock";
+          return;
+        }
+
+        const price = parseFloat(selected.getAttribute("data-price")) || 0;
+        const availableStock = parseInt(selected.getAttribute("data-stock"), 10) || 0;
+        const qty = parseInt(qtyInput.value, 10) || 1;
+
+        stockNotice.innerHTML = `Available in inventory: <strong>${availableStock} units</strong>`;
+
+        if (qty > availableStock) {
+          stockNotice.innerHTML += ` <span style="color: var(--danger); font-weight: bold;">(Warning: requested qty exceeds stock!)</span>`;
+        }
+
+        const bill = price * qty;
+        totalDisplay.textContent = "₹" + bill.toLocaleString("en-IN");
+      }
+
+      itemSelect.addEventListener("change", updateTotal);
+      qtyInput.addEventListener("input", updateTotal);
+
+      // Render Orders Table
+      function renderOrders() {
+        const orders = DB.getOrders();
+        tableBody.innerHTML = "";
+
+        if (orders.length === 0) {
+          tableBody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 2rem;">No orders placed yet.</td></tr>';
+          ordersCount.textContent = "0";
+          totalRevenue.textContent = "₹0";
+          return;
+        }
+
+        let revenueSum = 0;
+        orders.forEach(function (order) {
+          revenueSum += Number(order.totalPrice);
+
+          let badgeClass = "badge";
+          if (order.status === "Completed") badgeClass = "badge-success";
+          else if (order.status === "Pending") badgeClass = "badge-warning";
+          else if (order.status === "Cancelled") badgeClass = "badge-danger";
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><code>${order.id}</code></td>
+            <td><small>${order.date}</small></td>
+            <td><strong>${order.customerName}</strong></td>
+            <td><small>${order.customerPhone}</small></td>
+            <td>${order.itemName}</td>
+            <td>${order.quantity}</td>
+            <td><strong>₹${Number(order.totalPrice).toLocaleString("en-IN")}</strong></td>
+            <td><mark class="badge">${order.paymentMode}</mark></td>
+            <td><mark class="badge ${badgeClass}">${order.status}</mark></td>
+            <td>
+              <select class="status-changer" data-id="${order.id}" style="padding: 0.2rem; font-size: 0.8rem;">
+                <option value="Pending" ${order.status === "Pending" ? "selected" : ""}>Pending</option>
+                <option value="Packed" ${order.status === "Packed" ? "selected" : ""}>Packed</option>
+                <option value="Completed" ${order.status === "Completed" ? "selected" : ""}>Completed</option>
+                <option value="Cancelled" ${order.status === "Cancelled" ? "selected" : ""}>Cancelled</option>
+              </select>
+            </td>
+          `;
+          tableBody.appendChild(tr);
+        });
+
+        ordersCount.textContent = orders.length;
+        totalRevenue.textContent = "₹" + revenueSum.toLocaleString("en-IN");
+      }
+
+      // Handle Status Change
+      tableBody.addEventListener("change", function (e) {
+        if (e.target.classList.contains("status-changer")) {
+          const orderId = e.target.getAttribute("data-id");
+          const newStatus = e.target.value;
+          DB.updateOrderStatus(orderId, newStatus);
+          showAlert(`Order ${orderId} updated to ${newStatus}.`, true);
+          renderOrders();
+        }
+      });
+
+      // Submit New Order
+      orderForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const customerName = document.getElementById("customerName").value.trim();
+        const customerPhone = document.getElementById("customerPhone").value.trim();
+        const selected = itemSelect.options[itemSelect.selectedIndex];
+
+        if (!selected || !selected.value) {
+          showAlert("Please select a clothing garment from the list.", false);
+          return;
+        }
+
+        const itemId = selected.value;
+        const itemName = selected.getAttribute("data-name");
+        const price = parseFloat(selected.getAttribute("data-price"));
+        const availableStock = parseInt(selected.getAttribute("data-stock"), 10);
+        const quantity = parseInt(qtyInput.value, 10);
+        const paymentMode = document.getElementById("paymentMode").value;
+
+        // Validation: Stock sufficiency
+        if (quantity > availableStock) {
+          showAlert(`Error: Only ${availableStock} units available in stock. Cannot process order for ${quantity} units!`, false);
+          return;
+        }
+
+        const newOrder = {
+          customerName: customerName,
+          customerPhone: customerPhone,
+          itemId: itemId,
+          itemName: itemName,
+          quantity: quantity,
+          totalPrice: price * quantity,
+          paymentMode: paymentMode,
+          status: "Pending"
+        };
+
+        DB.addOrder(newOrder);
+        showAlert(`🎉 Invoice generated successfully for ${customerName}! Total: ₹${price * quantity}. Stock updated.`, true);
+
+        // Reset Form & Re-populate items with updated stock
+        orderForm.reset();
+        populateItemDropdown();
+        updateTotal();
+        renderOrders();
+      });
+
+      // Initial Call
+      populateItemDropdown();
+      renderOrders();
+    });
+  </script>
+
+</body>
+</html>
