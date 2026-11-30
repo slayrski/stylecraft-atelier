@@ -41,12 +41,7 @@
           <label for="loginPassword">Password</label>
           <input type="password" id="loginPassword" placeholder="••••••••" required>
         </div>
-        <button type="submit" class="btn btn-burgundy" style="width: 100%; margin-bottom: 0.75rem;">Sign In</button>
-
-        <!-- Quick Fill Admin Button for Testing -->
-        <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; border: 1px dashed var(--burgundy-border);" onclick="quickFillAdmin()">
-          Fill Admin Credentials (admin / admin123)
-        </button>
+        <button type="submit" class="btn btn-burgundy" style="width: 100%;">Sign In</button>
       </form>
 
       <!-- FORM 2: REGISTER -->
@@ -587,9 +582,9 @@
                     </select>
                   </div>
 
-                  <div class="form-group" style="background-color: #faf7f2; padding: 0.85rem; border-radius: 8px; border: 1px dashed var(--border-light);">
+                  <div class="form-group" style="background-color: #f9fafb; padding: 0.85rem; border-radius: 8px; border: 1px dashed var(--border-light);">
                     <label>Order Total Amount</label>
-                    <div style="font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: var(--burgundy);" id="orderLiveTotal">
+                    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 1.5rem; font-weight: 600; color: var(--primary);" id="orderLiveTotal">
                       ₹0
                     </div>
                     <small style="color: var(--text-muted);">Includes promotional discount</small>
@@ -788,7 +783,7 @@
       <footer>
         <div class="footer-content">
           <div>
-            <div style="font-family: 'Playfair Display', serif; font-weight: 700; color: var(--text-dark); margin-bottom: 0.35rem;">
+            <div style="font-weight: 700; color: var(--text-dark); margin-bottom: 0.35rem;">
               StyleCraft Atelier Management
             </div>
             <p>Boutique fashion inventory, client directory, and dispatch control system.</p>
@@ -828,12 +823,6 @@
 
     let pendingVerificationEmail = "";
     let editingProductId = null;
-
-    // Quick Fill Admin Helper
-    function quickFillAdmin() {
-      document.getElementById("loginEmail").value = "admin";
-      document.getElementById("loginPassword").value = "admin123";
-    }
 
     // --- Authentication UI Handling ---
     function showAuthAlert(msg, isSuccess = true) {
@@ -1218,7 +1207,7 @@
         tr.innerHTML = `
           <td>
             <div class="product-cell">
-              <div class="thumb-preview" style="border-left: 3px solid ${p.colorHex || '#7b2236'};">
+              <div class="thumb-preview" style="border-left: 3px solid ${p.colorHex || '#2563eb'};">
                 <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
               </div>
               <div>

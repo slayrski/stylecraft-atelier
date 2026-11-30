@@ -51,6 +51,19 @@ const DEFAULT_ADMINS = [
     isVerified: true,
     verificationCode: null,
     createdAt: new Date().toISOString()
+  },
+  {
+    id: 10003,
+    name: "Lead Administrator",
+    email: "superadmin@stylecraft.in",
+    username: "superadmin",
+    passwordHash: hashPassword("StyleCraft@2026"),
+    role: "Administrator",
+    outlet: "Central Flagship (HQ)",
+    phone: "+91 98000 00003",
+    isVerified: true,
+    verificationCode: null,
+    createdAt: new Date().toISOString()
   }
 ];
 
